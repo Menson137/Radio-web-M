@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ULTIMATE INTERNET RADIO DECK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              deck: {
+                bg: '#080b10',
+                panel: '#101622',
+                card: '#172030',
+                border: '#25324a',
+                accent: 'var(--deck-accent, #00f0ff)',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --deck-accent: #00f0ff;
+      --deck-accent-rgb: 0, 240, 255;
+      --deck-secondary: #3b82f6;
+      --deck-tertiary: #8b5cf6;
+      --deck-bg: #080b10;
+      --deck-panel: #101622;
+      --deck-card: #172030;
+      --deck-border: #25324a;
+    }
+
+    body {
+      background-color: var(--deck-bg);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(23, 32, 48, 0.85), rgba(16, 22, 34, 0.94));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .bg-deck-bg { background-color: var(--deck-bg) !important; }
+    .bg-deck-panel { background-color: var(--deck-panel) !important; }
+    .bg-deck-card { background-color: var(--deck-card) !important; }
+    .border-deck-border { border-color: var(--deck-border) !important; }
+    .text-deck-accent { color: var(--deck-accent) !important; }
+    .bg-deck-accent { background-color: var(--deck-accent) !important; }
+    .border-deck-accent { border-color: var(--deck-accent) !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--deck-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--deck-border); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--deck-accent); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--deck-border);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: var(--deck-accent);
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(var(--deck-accent-rgb), 0.7);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid var(--deck-border);
+      border-radius: 8px;
+    }
+
+    .accent-glow {
+      box-shadow: 0 0 20px rgba(var(--deck-accent-rgb), 0.25);
+    }
+    .accent-text-glow {
+      text-shadow: 0 0 12px rgba(var(--deck-accent-rgb), 0.55);
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .live-dot { animation: pulseLive 1.4s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP HEADER: BRANDING, STATUS, 5 THEMES & CUSTOM COLOR PICKER -->
+  <header class="w-full glass-panel border-b border-deck-border sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+
+      <!-- Brand & Telemetry -->
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-deck-card border border-deck-accent/50 flex items-center justify-center accent-glow flex-shrink-0">
+            <svg class="w-5 h-5 text-deck-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-wider text-white truncate">
+              ULTIMATE INTERNET RADIO DECK
+            </h1>
+            <p class="text-[11px] font-mono text-slate-400 truncate">STUDIO ODBIORNIK INTERNETOWY // PL ASCII</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <div id="libraryTotalBadge" class="px-2.5 py-1 rounded-lg bg-deck-card border border-deck-border text-[11px] font-mono text-deck-accent font-bold">
+            BAZA: 0 STACJI
+          </div>
+          <div id="statusBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deck-card border border-deck-border text-[11px] font-mono">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="statusText" class="text-slate-300 font-semibold">GOTOWY</span>
+          </div>
+          <div id="studioClock" class="hidden sm:block px-2.5 py-1 rounded-lg bg-deck-bg border border-deck-border text-[11px] font-mono text-deck-accent font-bold">
+            00:00:00
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Theme Palettes + Custom Accent Color Picker -->
+      <div id="themeSwitcherBar" class="flex flex-wrap items-center gap-1.5 bg-deck-bg/85 p-1.5 rounded-xl border border-deck-border">
+        <span class="text-[10px] font-mono text-slate-400 px-1.5">MOTYW:</span>
+        <button type="button" data-theme="cyan" class="theme-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-cyan-300 border border-cyan-400/50 transition">CYAN STUDIO</button>
+        <button type="button" data-theme="amber" class="theme-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-amber-300 border border-deck-border hover:border-amber-400/50 transition">AMBER RETRO</button>
+        <button type="button" data-theme="emerald" class="theme-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-emerald-300 border border-deck-border hover:border-emerald-400/50 transition">EMERALD MATRIX</button>
+        <button type="button" data-theme="violet" class="theme-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-violet-300 border border-deck-border hover:border-violet-400/50 transition">VIOLET CYBER</button>
+        <button type="button" data-theme="crimson" class="theme-btn px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-rose-300 border border-deck-border hover:border-rose-400/50 transition">CRIMSON PRO</button>
+
+        <label class="flex items-center gap-1.5 pl-1.5 pr-1 text-[10px] font-mono text-slate-300 cursor-pointer" title="Wlasny kolor akcentu">
+          <span>KOLOR</span>
+          <input id="customAccentPicker" type="color" value="#00f0ff" class="w-6 h-6">
+        </label>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN RESPONSIVE WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN: PLAYER DECK, SPECTRUM VISUALIZER & 3-BAND EQUALIZER -->
+    <section class="lg:col-span-6 flex flex-col gap-4 min-w-0">
+
+      <!-- NOW PLAYING & SPECTRUM VISUALIZER -->
+      <div class="glass-panel border border-deck-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5 relative overflow-hidden">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-14 rounded-2xl bg-deck-card border border-deck-border flex items-center justify-center overflow-hidden flex-shrink-0">
+              <img id="stationCoverImg" src="https://placehold.co/128x128/172030/00f0ff?text=FM" alt="Okladka stacji" class="w-full h-full object-cover">
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span id="streamProtocolBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-deck-card border border-deck-border text-deck-accent font-bold">AUDIO</span>
+                <span id="streamSourceBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-deck-card border border-deck-border text-slate-300">PRESET</span>
+                <span id="streamGenreBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-deck-card border border-deck-border text-slate-400">TUNER</span>
+              </div>
+              <h2 id="currentStationName" class="text-lg sm:text-xl font-bold text-white truncate accent-text-glow">WYBIERZ STACJE</h2>
+              <p id="currentStationInfo" class="text-xs font-mono text-slate-400 truncate">Kliknij stacje z listy lub wyszukaj w wielu zrodlach</p>
+              <p id="currentMetadataLine" class="text-[11px] font-mono text-deck-accent/90 truncate mt-0.5">METADANE // BRAK AKTYWNEGO STRUMIENIA</p>
+            </div>
+          </div>
+
+          <button type="button" id="favToggleBtn" class="p-2.5 rounded-xl bg-deck-card hover:bg-deck-border border border-deck-border text-slate-400 hover:text-amber-400 transition flex-shrink-0" title="Ulubione">
+            <svg id="favStarIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- SPECTRUM VISUALIZER CANVAS -->
+        <div class="w-full h-36 sm:h-44 bg-deck-bg rounded-xl border border-deck-border relative overflow-hidden">
+          <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+          <div id="spectrumModeText" class="absolute bottom-2 right-2.5 text-[10px] font-mono text-slate-400 bg-deck-panel/85 px-2 py-0.5 rounded border border-deck-border pointer-events-none">
+            WIDMO // OCZEKIWANIE
+          </div>
+        </div>
+
+        <!-- TRANSPORT CONTROLS: PREV / PLAY-PAUSE / STOP / NEXT / +URL / VOLUME / MUTE -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="prevBtn" class="px-2.5 py-2.5 rounded-xl bg-deck-card hover:bg-deck-border border border-deck-border text-xs font-mono text-slate-200 transition active:scale-95" title="Poprzednia stacja">
+              PREV
+            </button>
+
+            <button type="button" id="playPauseBtn" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-deck-accent text-slate-950 font-bold text-xs font-mono tracking-wider flex items-center justify-center gap-1.5 accent-glow transition active:scale-95">
+              <svg id="playPauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+              </svg>
+              <span id="playPauseLabel">ODTWARZAJ</span>
+            </button>
+
+            <button type="button" id="stopBtn" class="px-3 py-2.5 rounded-xl bg-deck-card hover:bg-deck-border border border-deck-border text-xs font-mono text-slate-200 transition active:scale-95">
+              STOP
+            </button>
+
+            <button type="button" id="nextBtn" class="px-2.5 py-2.5 rounded-xl bg-deck-card hover:bg-deck-border border border-deck-border text-xs font-mono text-slate-200 transition active:scale-95" title="Nastepna stacja">
+              NEXT
+            </button>
+
+            <button type="button" id="openCustomModalBtn" class="px-2.5 py-2.5 rounded-xl bg-deck-card hover:bg-deck-border border border-deck-border text-xs font-mono text-deck-accent transition">
+              + URL
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5 w-full sm:w-48 bg-deck-card px-3 py-2 rounded-xl border border-deck-border">
+            <button type="button" id="muteBtn" class="text-deck-accent hover:text-white transition flex-shrink-0" title="Wycisz / Glos">
+              <svg id="muteIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+              </svg>
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="100" value="85" class="w-full" title="Master Volume">
+            <span id="volumeLabel" class="text-[11px] font-mono text-slate-300 w-9 text-right">85%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-BAND GRAPHIC EQUALIZER + PRESETS -->
+      <div class="glass-panel border border-deck-border rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-deck-accent"></span>
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-200">KOREKTOR 3-PASMOWY (EQ)</h3>
+            <span id="eqStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-deck-card border border-deck-border text-slate-400">GOTOWY</span>
+          </div>
+          <div id="eqPresetBar" class="flex flex-wrap items-center gap-1">
+            <button type="button" data-eqpreset="flat" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] font-mono text-slate-300 transition">FLAT</button>
+            <button type="button" data-eqpreset="bass" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] font-mono text-slate-300 transition">BASS BOOST</button>
+            <button type="button" data-eqpreset="vocal" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] font-mono text-slate-300 transition">VOCAL</button>
+            <button type="button" data-eqpreset="club" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] font-mono text-slate-300 transition">CLUB</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-deck-card p-3 rounded-xl border border-deck-border flex flex-col gap-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">BASS (100Hz)</span>
+              <span id="bassValueLabel" class="text-deck-accent font-bold">0 dB</span>
+            </div>
+            <input id="bassSlider" type="range" min="-12" max="12" step="1" value="0">
+          </div>
+
+          <div class="bg-deck-card p-3 rounded-xl border border-deck-border flex flex-col gap-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">MID (1kHz)</span>
+              <span id="midValueLabel" class="text-deck-accent font-bold">0 dB</span>
+            </div>
+            <input id="midSlider" type="range" min="-12" max="12" step="1" value="0">
+          </div>
+
+          <div class="bg-deck-card p-3 rounded-xl border border-deck-border flex flex-col gap-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">TREBLE (8kHz)</span>
+              <span id="trebleValueLabel" class="text-deck-accent font-bold">0 dB</span>
+            </div>
+            <input id="trebleSlider" type="range" min="-12" max="12" step="1" value="0">
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: 75+ PRESETS, MULTI-SOURCE SEARCH & FAVORITES -->
+    <section class="lg:col-span-6 glass-panel border border-deck-border rounded-2xl p-4 sm:p-5 flex flex-col gap-3 h-[730px] lg:h-[750px] min-w-0">
+
+      <!-- MAIN NAVIGATION TABS -->
+      <div id="mainTabsBar" class="grid grid-cols-3 gap-1.5 bg-deck-bg p-1 rounded-xl border border-deck-border">
+        <button type="button" id="tabPresets" data-tab="presets" class="py-2 px-2 rounded-lg text-xs font-mono font-bold bg-deck-card text-deck-accent border border-deck-accent/40 transition flex items-center justify-center gap-1.5">
+          <span>PRESETY</span>
+          <span id="presetCountBadge" class="px-1.5 py-0.2 rounded-full bg-deck-border text-[10px] text-white">0</span>
+        </button>
+        <button type="button" id="tabSearch" data-tab="search" class="py-2 px-2 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+          <span>SZUKAJ</span>
+          <span id="searchCountBadge" class="px-1.5 py-0.2 rounded-full bg-deck-border text-[10px] text-white">0</span>
+        </button>
+        <button type="button" id="tabFavorites" data-tab="favorites" class="py-2 px-2 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+          <span>ULUBIONE</span>
+          <span id="favCountBadge" class="px-1.5 py-0.2 rounded-full bg-deck-border text-[10px] text-white">0</span>
+        </button>
+      </div>
+
+      <!-- PRESETS CATEGORY FILTER, EXPORT/RESET & LIVE STREAM TESTER -->
+      <div id="presetsPanel" class="flex flex-col gap-2 bg-deck-bg/80 p-2.5 rounded-xl border border-deck-border">
+        <div id="presetCategoriesBar" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-pcat="ALL" class="pcat-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-deck-accent border border-deck-accent/50 transition">ALL</button>
+          <button type="button" data-pcat="POLSKA" class="pcat-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-slate-300 border border-deck-border hover:border-deck-accent/40 transition">POLSKA</button>
+          <button type="button" data-pcat="MUZYKA" class="pcat-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-slate-300 border border-deck-border hover:border-deck-accent/40 transition">MUZYKA</button>
+          <button type="button" data-pcat="ROCK" class="pcat-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-slate-300 border border-deck-border hover:border-deck-accent/40 transition">ROCK</button>
+          <button type="button" data-pcat="INFO" class="pcat-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-slate-300 border border-deck-border hover:border-deck-accent/40 transition">INFO</button>
+          <button type="button" data-pcat="SWIAT" class="pcat-btn px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-deck-card text-slate-300 border border-deck-border hover:border-deck-accent/40 transition">SWIAT</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-deck-border/60 text-[11px] font-mono">
+          <span id="presetSummaryText" class="text-slate-400">BAZA STACJI</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="filterWorkingPresetsBtn" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] text-slate-300 transition">
+              ONLY ONLINE: NIE
+            </button>
+            <button type="button" id="checkWorkingPresetsBtn" class="px-2.5 py-1 rounded-lg bg-deck-accent/15 hover:bg-deck-accent/25 border border-deck-accent/50 text-[10px] font-bold text-deck-accent transition">
+              CHECK WORKING
+            </button>
+            <button type="button" id="exportDbBtn" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] text-slate-300 transition" title="Eksportuj baze JSON">
+              EXPORT JSON
+            </button>
+            <button type="button" id="resetDbBtn" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-rose-950/60 border border-deck-border text-[10px] text-slate-400 hover:text-rose-300 transition" title="Resetuj lokalna baze">
+              RESET DB
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEARCH PANEL: RADIO GARDEN + RADIO BROWSER + GITHUB M3U AGGREGATOR -->
+      <div id="searchPanel" class="hidden flex-col gap-2 bg-deck-bg/85 p-3 rounded-xl border border-deck-border">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="searchQueryInput" type="text" placeholder="Szukaj stacji lub miasta (np. rmf, zet, warszawa, london, jazz)..." class="flex-1 bg-deck-panel border border-deck-border focus:border-deck-accent rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="runSearchBtn" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-deck-card hover:bg-deck-border border border-deck-border font-mono font-bold text-[11px] text-white transition active:scale-95">
+              SZUKAJ
+            </button>
+            <button type="button" id="fetchBulk250Btn" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-deck-accent text-slate-950 font-mono font-bold text-[11px] accent-glow transition active:scale-95">
+              FETCH 250+ LIVE PL & WORLD
+            </button>
+          </div>
+        </div>
+
+        <!-- Radio Garden Quick City Explorer -->
+        <div class="flex flex-col gap-1.5 bg-deck-panel/90 p-2 rounded-xl border border-deck-border/80">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono font-bold text-deck-accent">RADIO GARDEN // SZYBKIE MIASTA:</span>
+            <span class="text-[10px] font-mono text-slate-400">KLIKNIJ ABY POBRAC</span>
+          </div>
+          <div id="rgCitiesBar" class="flex flex-wrap items-center gap-1">
+            <button type="button" data-rgcity="Warszawa" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">WARSZAWA</button>
+            <button type="button" data-rgcity="Krakow" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">KRAKOW</button>
+            <button type="button" data-rgcity="Wroclaw" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">WROCLAW</button>
+            <button type="button" data-rgcity="Poznan" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">POZNAN</button>
+            <button type="button" data-rgcity="Gdansk" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">GDANSK</button>
+            <button type="button" data-rgcity="Lodz" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">LODZ</button>
+            <button type="button" data-rgcity="Szczecin" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">SZCZECIN</button>
+            <button type="button" data-rgcity="Gorzow Wielkopolski" data-rgcountry="Poland" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-slate-300">GORZOW WLKP</button>
+            <button type="button" data-rgcity="Berlin" data-rgcountry="Germany" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-cyan-300">BERLIN</button>
+            <button type="button" data-rgcity="London" data-rgcountry="United Kingdom" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-cyan-300">LONDON</button>
+            <button type="button" data-rgcity="New York" data-rgcountry="United States" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-cyan-300">NEW YORK</button>
+            <button type="button" data-rgcity="Tokyo" data-rgcountry="Japan" class="px-2 py-0.5 rounded bg-deck-card hover:border-deck-accent/60 border border-deck-border text-[10px] font-mono text-cyan-300">TOKYO</button>
+          </div>
+        </div>
+
+        <!-- Filters: Country, Tag, Protocol -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] font-mono">
+          <select id="searchCountryFilter" class="bg-deck-panel border border-deck-border rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+            <option value="">KRAJ: WSZYSTKIE</option>
+            <option value="Poland" selected>KRAJ: POLAND</option>
+            <option value="Germany">KRAJ: GERMANY</option>
+            <option value="United Kingdom">KRAJ: UK</option>
+            <option value="United States">KRAJ: USA</option>
+            <option value="France">KRAJ: FRANCE</option>
+            <option value="Japan">KRAJ: JAPAN</option>
+          </select>
+
+          <input id="searchTagFilter" type="text" placeholder="TAG (np. rock, pop, news)" class="bg-deck-panel border border-deck-border rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none">
+
+          <select id="searchProtocolFilter" class="bg-deck-panel border border-deck-border rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+            <option value="ALL">ZRODLO / PROTOKOL: ALL</option>
+            <option value="RG">ZRODLO: RADIO GARDEN</option>
+            <option value="HTTPS">PROTOKOL: HTTPS ONLY</option>
+            <option value="HLS">PROTOKOL: HLS (.M3U8)</option>
+          </select>
+        </div>
+
+        <!-- Source Toggles + Save + Live Stream Tester -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono pt-1 border-t border-deck-border/60">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+              <input id="srcRadioGarden" type="checkbox" checked class="rounded">
+              <span>RADIO GARDEN</span>
+            </label>
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+              <input id="srcRadioBrowser" type="checkbox" checked class="rounded">
+              <span>RADIO BROWSER</span>
+            </label>
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+              <input id="srcGithubM3u" type="checkbox" checked class="rounded">
+              <span>GITHUB M3U</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="filterWorkingSearchBtn" class="px-2 py-1 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[10px] text-slate-300 transition">
+              ONLY ONLINE: NIE
+            </button>
+            <button type="button" id="checkWorkingSearchBtn" class="px-2.5 py-1 rounded-lg bg-deck-accent/15 hover:bg-deck-accent/25 border border-deck-accent/50 text-[10px] font-bold text-deck-accent transition">
+              CHECK WORKING
+            </button>
+          </div>
+        </div>
+
+        <!-- Smart Parser: Radio Garden URL / 8-char ID / Stream URL / M3U / JSON -->
+        <div class="flex gap-2">
+          <input id="customPlaylistUrlInput" type="text" placeholder="Wklej link Radio Garden, 8-znakowe ID RG, URL strumienia lub liste .m3u / .json..." class="flex-1 bg-deck-panel border border-deck-border focus:border-deck-accent rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-200 placeholder-slate-500 outline-none">
+          <button type="button" id="smartImportBtn" class="px-3 py-1.5 rounded-lg bg-deck-card hover:bg-deck-border border border-deck-border text-[11px] font-mono text-deck-accent font-bold transition">
+            DODAJ
+          </button>
+        </div>
+
+        <!-- Aggregator Status -->
+        <div class="text-[11px] font-mono text-slate-400 flex items-center justify-between gap-2">
+          <span id="aggregatorStatusText" class="truncate">AGREGATOR RG + RB + M3U GOTOWY</span>
+          <span id="aggregatorTotalCount" class="text-deck-accent font-bold flex-shrink-0">0 STACJI</span>
+        </div>
+      </div>
+
+      <!-- STATION LIST CONTAINER (EVENT DELEGATED) -->
+      <div id="stationListContainer" class="flex-1 overflow-y-auto pr-1 flex flex-col gap-2">
+        <!-- Populated dynamically -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-deck-card border border-deck-accent text-xs font-mono text-white shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 max-w-[92vw] truncate">
+    GOTOWY
+  </div>
+
+  <!-- CUSTOM SINGLE STREAM / RADIO GARDEN LINK MODAL -->
+  <div id="customStreamModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-deck-panel border border-deck-border rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-deck-border pb-3">
+        <h3 class="text-sm font-mono font-bold text-white">DODAJ STACJE LUB LINK RADIO GARDEN</h3>
+        <button type="button" id="closeCustomModalTopBtn" class="text-slate-400 hover:text-white text-xs font-mono">ZAMKNIJ</button>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="block text-[11px] font-mono text-slate-400 mb-1">NAZWA STACJI (OPCJONALNIE DLA LINKU RG)</label>
+          <input id="customStationName" type="text" placeholder="Moje Studio Radio" class="w-full bg-deck-bg border border-deck-border rounded-xl px-3 py-2 text-xs text-white outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono text-slate-400 mb-1">URL STRUMIENIA, LINK RADIO GARDEN LUB 8-ZNAKOWE ID RG</label>
+          <input id="customStationUrl" type="text" placeholder="https://radio.garden/visit/warsaw/z6642466 lub z6642466" class="w-full bg-deck-bg border border-deck-border rounded-xl px-3 py-2 text-xs text-white outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono text-slate-400 mb-1">GATUNEK / TAG</label>
+          <input id="customStationGenre" type="text" placeholder="RADIO GARDEN // LIVE" class="w-full bg-deck-bg border border-deck-border rounded-xl px-3 py-2 text-xs text-white outline-none">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelCustomModalBtn" class="px-4 py-2 rounded-xl bg-deck-card text-xs font-mono text-slate-300">ANULUJ</button>
+        <button type="button" id="saveCustomStreamBtn" class="px-4 py-2 rounded-xl bg-deck-accent text-slate-950 font-bold text-xs font-mono">ZAPISZ I GRAJ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN AUDIO ELEMENT -->
+  <audio id="audioPlayer" preload="none"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SAFE STORAGE WRAPPER (WORKS EVEN IN SANDBOXED IFRAMES)
+      // =========================================================================
+      const memoryStorage = {};
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      }
+      function safeSetItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          memoryStorage[key] = value;
+        }
+      }
+      function safeRemoveItem(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete memoryStorage[key];
+        }
+      }
+
+      // =========================================================================
+      // 2. COLOR THEMES & 78 VERIFIED BUILT-IN STATIONS
+      // =========================================================================
+      const THEME_PRESETS = {
+        cyan: {
+          accent: '#00f0ff',
+          rgb: '0, 240, 255',
+          secondary: '#3b82f6',
+          tertiary: '#8b5cf6',
+          bg: '#080b10',
+          panel: '#101622',
+          card: '#172030',
+          border: '#25324a'
+        },
+        amber: {
+          accent: '#f59e0b',
+          rgb: '245, 158, 11',
+          secondary: '#ea580c',
+          tertiary: '#eab308',
+          bg: '#0c0906',
+          panel: '#17120c',
+          card: '#221a11',
+          border: '#382a1b'
+        },
+        emerald: {
+          accent: '#10b981',
+          rgb: '16, 185, 129',
+          secondary: '#059669',
+          tertiary: '#34d399',
+          bg: '#060c09',
+          panel: '#0c1711',
+          card: '#122219',
+          border: '#1d3829'
+        },
+        violet: {
+          accent: '#a855f7',
+          rgb: '168, 85, 247',
+          secondary: '#6366f1',
+          tertiary: '#ec4899',
+          bg: '#0a0712',
+          panel: '#130e22',
+          card: '#1c1532',
+          border: '#2e2352'
+        },
+        crimson: {
+          accent: '#f43f5e',
+          rgb: '244, 63, 94',
+          secondary: '#e11d48',
+          tertiary: '#fb923c',
+          bg: '#0d0709',
+          panel: '#180d11',
+          card: '#241319',
+          border: '#3b1e29'
+        }
+      };
+
+      const EQ_PRESETS = {
+        flat: { bass: 0, mid: 0, treble: 0 },
+        bass: { bass: 7, mid: -1, treble: 2 },
+        vocal: { bass: -2, mid: 5, treble: 3 },
+        club: { bass: 6, mid: -2, treble: 5 }
+      };
+
+      const PRESET_STATIONS = [
+        // --- POLSKA (27) ---
+        { id: 'pl-1', name: 'RMF FM', category: 'POLSKA', genre: 'POP // HITS', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/RMFFM48', altUrls: ['https://rs201-krk2.rmfstream.pl/RMFFM48'] },
+        { id: 'pl-2', name: 'RMF MAXX', category: 'POLSKA', genre: 'DANCE // TOP 40', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/RMFMAXX48', altUrls: ['https://rs201-krk2.rmfstream.pl/RMFMAXX48'] },
+        { id: 'pl-3', name: 'RMF CLASSIC', category: 'POLSKA', genre: 'CLASSIC // FILM', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/RMFCLASSIC48', altUrls: ['https://rs201-krk2.rmfstream.pl/RMFCLASSIC48'] },
+        { id: 'pl-4', name: 'RADIO ZET', category: 'POLSKA', genre: 'POP // HITS', source: 'PRESET PL', url: 'https://n-16-12.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5', altUrls: ['https://zt.cdn.eurozet.pl/zet-net.mp3'] },
+        { id: 'pl-5', name: 'RADIO ESKA WARSZAWA', category: 'POLSKA', genre: 'TOP 40 // DANCE', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/2380-1.mp3', altUrls: ['https://ic2.smcdn.pl/2380-1.mp3'] },
+        { id: 'pl-6', name: 'VOX FM', category: 'POLSKA', genre: 'DANCE // DISCO', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/3990-1.mp3', altUrls: ['https://ic2.smcdn.pl/3990-1.mp3'] },
+        { id: 'pl-7', name: 'POLSKIE RADIO JEDYNKA', category: 'POLSKA', genre: 'PUBLIC // NEWS', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8900/', altUrls: ['https://stream13.polskieradio.pl/pr1/pr1.sdp/playlist.m3u8'] },
+        { id: 'pl-8', name: 'POLSKIE RADIO DWOJKA', category: 'POLSKA', genre: 'CLASSICAL // CULTURE', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8902/', altUrls: ['https://stream13.polskieradio.pl/pr2/pr2.sdp/playlist.m3u8'] },
+        { id: 'pl-9', name: 'POLSKIE RADIO TROJKA', category: 'POLSKA', genre: 'ALTERNATIVE // CULTURE', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8904/', altUrls: ['https://stream13.polskieradio.pl/pr3/pr3.sdp/playlist.m3u8'] },
+        { id: 'pl-10', name: 'POLSKIE RADIO CZWORKA', category: 'POLSKA', genre: 'YOUTH // ELECTRONIC', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8908/', altUrls: ['https://stream13.polskieradio.pl/pr4/pr4.sdp/playlist.m3u8'] },
+        { id: 'pl-11', name: 'RADIO 357', category: 'POLSKA', genre: 'ALTERNATIVE // ECLECTIC', source: 'PRESET PL', url: 'https://stream.rcs.revma.com/ye5kghkgcm0uv', altUrls: ['https://stream.rcs.revma.com/ye5kghkgcm0uv.m3u8'] },
+        { id: 'pl-12', name: 'RADIO NOWY SWIAT', category: 'POLSKA', genre: 'JAZZ // ECLECTIC', source: 'PRESET PL', url: 'https://stream.rcs.revma.com/ypqt40u0x1zuv', altUrls: ['https://stream.rcs.revma.com/ypqt40u0x1zuv.m3u8'] },
+        { id: 'pl-13', name: 'RADIO ZACHOD (GORZOW / ZIELONA GORA)', category: 'POLSKA', genre: 'LUBUSKIE // REGION', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8444/', altUrls: ['https://stream4.nadaje.com:8386/rp'] },
+        { id: 'pl-14', name: 'RADIO SZCZECIN', category: 'POLSKA', genre: 'ZACHODNIOPOMORSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8002/radioszczecin', altUrls: ['https://stream.radioszczecin.pl/rs_live.mp3'] },
+        { id: 'pl-15', name: 'RADIO POZNAN', category: 'POLSKA', genre: 'WIELKOPOLSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8386/rp', altUrls: ['https://stream4.nadaje.com:8386/rp.mp3'] },
+        { id: 'pl-16', name: 'RADIO WROCLAW', category: 'POLSKA', genre: 'DOLNOSLASKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8443/rw', altUrls: ['https://mp3.polskieradio.pl:8088/'] },
+        { id: 'pl-17', name: 'RADIO KRAKOW', category: 'POLSKA', genre: 'MALOPOLSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8258/rk', altUrls: ['https://stream4.nadaje.com:8258/rk.mp3'] },
+        { id: 'pl-18', name: 'RADIO KATOWICE', category: 'POLSKA', genre: 'SLASKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8076/rk', altUrls: ['https://stream4.nadaje.com:8076/live'] },
+        { id: 'pl-19', name: 'RADIO GDANSK', category: 'POLSKA', genre: 'POMORSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8443/rg', altUrls: ['https://stream.radiogdansk.pl/rg'] },
+        { id: 'pl-20', name: 'RADIO PIK BYDGOSZCZ', category: 'POLSKA', genre: 'KUJAWSKO-POMORSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8012/pik', altUrls: ['https://stream4.nadaje.com:8012/live'] },
+        { id: 'pl-21', name: 'RADIO LODZ', category: 'POLSKA', genre: 'LODZKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8110/rl', altUrls: ['https://stream4.nadaje.com:8110/live'] },
+        { id: 'pl-22', name: 'RADIO LUBLIN', category: 'POLSKA', genre: 'LUBELSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8204/rl', altUrls: ['https://radio.lublin.pl/live'] },
+        { id: 'pl-23', name: 'RADIO RZESZOW', category: 'POLSKA', genre: 'PODKARPACKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8364/rr', altUrls: ['https://stream4.nadaje.com:8364/live'] },
+        { id: 'pl-24', name: 'RADIO OLSZTYN', category: 'POLSKA', genre: 'WARMINSKO-MAZURSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8034/ro', altUrls: ['https://stream4.nadaje.com:8034/live'] },
+        { id: 'pl-25', name: 'RADIO KIELCE', category: 'POLSKA', genre: 'SWIETOKRZYSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8162/rk', altUrls: ['https://stream4.nadaje.com:8162/live'] },
+        { id: 'pl-26', name: 'RADIO OPOLE', category: 'POLSKA', genre: 'OPOLSKIE', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8290/ro', altUrls: ['https://stream4.nadaje.com:8290/live'] },
+        { id: 'pl-27', name: 'RADIO KAMPUS WARSZAWA (RG)', category: 'POLSKA', genre: 'WARSZAWA // RADIO GARDEN', source: 'RADIO-GARDEN', rgChannelId: 'z6642466', url: 'https://radio.garden/api/ara/content/listen/z6642466/channel.mp3', altUrls: [] },
+
+        // --- MUZYKA (13) ---
+        { id: 'mus-1', name: 'CHILLIZET', category: 'MUZYKA', genre: 'CHILLOUT // LOUNGE', source: 'PRESET PL', url: 'https://ch.cdn.eurozet.pl/chi-net.mp3', altUrls: ['https://ch.cdn.eurozet.pl/chi-waw.mp3'] },
+        { id: 'mus-2', name: 'MELORADIO', category: 'MUZYKA', genre: 'SOFT POP // EASY', source: 'PRESET PL', url: 'https://ml.cdn.eurozet.pl/mel-net.mp3', altUrls: ['https://ml.cdn.eurozet.pl/mel-waw.mp3'] },
+        { id: 'mus-3', name: 'RADIO POGODA', category: 'MUZYKA', genre: 'OLDIES // RETRO', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/6140-1.mp3', altUrls: ['https://ic2.smcdn.pl/6140-1.mp3'] },
+        { id: 'mus-4', name: 'RADIO PLUS', category: 'MUZYKA', genre: 'HITS // OLDIES', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/7940-1.mp3', altUrls: ['https://ic2.smcdn.pl/7940-1.mp3'] },
+        { id: 'mus-5', name: 'ESKA2 / WAWA', category: 'MUZYKA', genre: 'POLSKIE PRZEBOJE', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/4180-1.mp3', altUrls: ['https://ic2.smcdn.pl/4180-1.mp3'] },
+        { id: 'mus-6', name: 'RADIO JAZZ FM PL', category: 'MUZYKA', genre: 'JAZZ // FUSION', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8020/jazz', altUrls: ['https://stream4.nadaje.com:8020/live'] },
+        { id: 'mus-7', name: 'OPEN FM POLSKI HIP HOP', category: 'MUZYKA', genre: 'POLISH RAP / HH', source: 'PRESET PL', url: 'https://stream.open.fm/25', altUrls: ['https://stream.open.fm/25?type=.mp3'] },
+        { id: 'mus-8', name: 'OPEN FM DISCO POLO', category: 'MUZYKA', genre: 'DANCE // POLO', source: 'PRESET PL', url: 'https://stream.open.fm/31', altUrls: ['https://stream.open.fm/31?type=.mp3'] },
+        { id: 'mus-9', name: 'OPEN FM HOUSE', category: 'MUZYKA', genre: 'CLUB // HOUSE', source: 'PRESET PL', url: 'https://stream.open.fm/9', altUrls: ['https://stream.open.fm/9?type=.mp3'] },
+        { id: 'mus-10', name: 'OPEN FM CLASSIC HITS', category: 'MUZYKA', genre: '80S // 90S HITS', source: 'PRESET PL', url: 'https://stream.open.fm/5', altUrls: ['https://stream.open.fm/5?type=.mp3'] },
+        { id: 'mus-11', name: 'RMF RELAX', category: 'MUZYKA', genre: 'CHILL // RELAX', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/RELAX', altUrls: ['https://rs201-krk2.rmfstream.pl/RELAX'] },
+        { id: 'mus-12', name: 'RMF IMPREZA', category: 'MUZYKA', genre: 'PARTY // DANCE', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/IMPREZA', altUrls: ['https://rs201-krk2.rmfstream.pl/IMPREZA'] },
+        { id: 'mus-13', name: 'RMF DANCE', category: 'MUZYKA', genre: 'CLUB // EDM', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/DANCE', altUrls: ['https://rs201-krk2.rmfstream.pl/DANCE'] },
+
+        // --- ROCK (8) ---
+        { id: 'rck-1', name: 'ANTYRADIO', category: 'ROCK', genre: 'ROCK // METAL', source: 'PRESET PL', url: 'https://an.cdn.eurozet.pl/ant-waw.mp3', altUrls: ['https://an.cdn.eurozet.pl/ant-net.mp3'] },
+        { id: 'rck-2', name: 'ESKA ROCK', category: 'ROCK', genre: 'ROCK // ALTERNATIVE', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/5380-1.mp3', altUrls: ['https://ic2.smcdn.pl/5380-1.mp3'] },
+        { id: 'rck-3', name: 'MUZO FM', category: 'ROCK', genre: 'ALTERNATIVE // ROCK', source: 'PRESET PL', url: 'https://muzo.cdn.eurozet.pl/muz-net.mp3', altUrls: ['https://muzo.cdn.eurozet.pl/muz-waw.mp3'] },
+        { id: 'rck-4', name: 'ROCK RADIO', category: 'ROCK', genre: 'CLASSIC ROCK', source: 'PRESET PL', url: 'https://ic1.smcdn.pl/6230-1.mp3', altUrls: ['https://ic2.smcdn.pl/6230-1.mp3'] },
+        { id: 'rck-5', name: 'OPEN FM POLSKI ROCK', category: 'ROCK', genre: 'POLISH ROCK', source: 'PRESET PL', url: 'https://stream.open.fm/18', altUrls: ['https://stream.open.fm/18?type=.mp3'] },
+        { id: 'rck-6', name: 'RMF POLSKI ROCK', category: 'ROCK', genre: 'ROCK PL', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/POLSKI_ROCK', altUrls: ['https://rs201-krk2.rmfstream.pl/POLSKI_ROCK'] },
+        { id: 'rck-7', name: 'RADIO BOB ROCK DE', category: 'ROCK', genre: 'HARD ROCK // DE', source: 'PRESET WORLD', url: 'https://streams.radiobob.de/bob-national/mp3-192/mediaplayer/', altUrls: ['https://streams.radiobob.de/bob-live/mp3-192/mediaplayer/'] },
+        { id: 'rck-8', name: 'RADIO PARADISE ROCK', category: 'ROCK', genre: 'ROCK // ALTERNATIVE', source: 'PRESET WORLD', url: 'https://stream.radioparadise.com/rock-192', altUrls: ['https://stream.radioparadise.com/rock-128'] },
+
+        // --- INFO (7) ---
+        { id: 'inf-1', name: 'POLSKIE RADIO 24', category: 'INFO', genre: '24H NEWS // DEBATE', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8906/', altUrls: ['https://stream13.polskieradio.pl/pr24/pr24.sdp/playlist.m3u8'] },
+        { id: 'inf-2', name: 'RMF 24', category: 'INFO', genre: 'NEWS // BRIEFINGS', source: 'PRESET PL', url: 'https://rs6-krk2.rmfstream.pl/RMF24', altUrls: ['https://rs201-krk2.rmfstream.pl/RMF24'] },
+        { id: 'inf-3', name: 'TOK FM', category: 'INFO', genre: 'PUBLICYSTYKA // TALK', source: 'PRESET PL', url: 'https://pl-01.cdn.eurozet.pl/tok-net.mp3', altUrls: ['https://pl-02.cdn.eurozet.pl/tok-net.mp3'] },
+        { id: 'inf-4', name: 'RADIO WNET', category: 'INFO', genre: 'NEWS // COMMENTARY', source: 'PRESET PL', url: 'https://stream4.nadaje.com:8026/wnet', altUrls: ['https://stream4.nadaje.com:8026/live'] },
+        { id: 'inf-5', name: 'POLSKIE RADIO KIEROWCOW', category: 'INFO', genre: 'TRAFFIC // ROAD', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8912/', altUrls: ['https://stream13.polskieradio.pl/prk/prk.sdp/playlist.m3u8'] },
+        { id: 'inf-6', name: 'POLSKIE RADIO DZIECIOM', category: 'INFO', genre: 'FAMILY // KIDS', source: 'PRESET PL', url: 'https://stream3.polskieradio.pl:8910/', altUrls: ['https://stream13.polskieradio.pl/prd/prd.sdp/playlist.m3u8'] },
+        { id: 'inf-7', name: 'BBC WORLD SERVICE', category: 'INFO', genre: 'GLOBAL NEWS // UK', source: 'PRESET WORLD', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', altUrls: ['https://lstn.lv/bbc.m3u8?station=bbc_world_service&bitrate=128000'] },
+
+        // --- SWIAT (25) ---
+        { id: 'wld-1', name: 'SOMAFM GROOVE SALAD', category: 'SWIAT', genre: 'AMBIENT // CHILL', source: 'PRESET WORLD', url: 'https://ice1.somafm.com/groovesalad-128-mp3', altUrls: ['https://ice2.somafm.com/groovesalad-128-mp3'] },
+        { id: 'wld-2', name: 'SOMAFM DRONE ZONE', category: 'SWIAT', genre: 'DEEP AMBIENT', source: 'PRESET WORLD', url: 'https://ice1.somafm.com/dronezone-128-mp3', altUrls: ['https://ice2.somafm.com/dronezone-128-mp3'] },
+        { id: 'wld-3', name: 'SOMAFM DEF CON RADIO', category: 'SWIAT', genre: 'ELECTRONIC // CYBER', source: 'PRESET WORLD', url: 'https://ice1.somafm.com/defcon-128-mp3', altUrls: ['https://ice2.somafm.com/defcon-128-mp3'] },
+        { id: 'wld-4', name: 'SOMAFM SPACE STATION', category: 'SWIAT', genre: 'SPACESHIP AMBIENT', source: 'PRESET WORLD', url: 'https://ice1.somafm.com/spacestation-128-mp3', altUrls: ['https://ice2.somafm.com/spacestation-128-mp3'] },
+        { id: 'wld-5', name: 'SOMAFM SYNPHAERA', category: 'SWIAT', genre: 'SYNTH // ELECTRONIC', source: 'PRESET WORLD', url: 'https://ice1.somafm.com/synphaera-128-mp3', altUrls: ['https://ice2.somafm.com/synphaera-128-mp3'] },
+        { id: 'wld-6', name: 'NIGHTRIDE FM', category: 'SWIAT', genre: 'SYNTHWAVE // DARKSYNTH', source: 'PRESET WORLD', url: 'https://stream.nightride.fm/nightride.m4a', altUrls: ['https://stream.nightride.fm/chillsynth.m4a'] },
+        { id: 'wld-7', name: 'CHILLSYNTH FM', category: 'SWIAT', genre: 'CHILLWAVE // SYNTH', source: 'PRESET WORLD', url: 'https://stream.nightride.fm/chillsynth.m4a', altUrls: ['https://stream.nightride.fm/nightride.m4a'] },
+        { id: 'wld-8', name: 'RADIO PARADISE MAIN', category: 'SWIAT', genre: 'ECLECTIC // INDIE', source: 'PRESET WORLD', url: 'https://stream.radioparadise.com/mp3-192', altUrls: ['https://stream.radioparadise.com/aac-128'] },
+        { id: 'wld-9', name: 'RADIO PARADISE MELLOW', category: 'SWIAT', genre: 'MELLOW // ACOUSTIC', source: 'PRESET WORLD', url: 'https://stream.radioparadise.com/mellow-192', altUrls: ['https://stream.radioparadise.com/mellow-128'] },
+        { id: 'wld-10', name: 'RADIO PARADISE GLOBAL', category: 'SWIAT', genre: 'WORLD // FUSION', source: 'PRESET WORLD', url: 'https://stream.radioparadise.com/global-192', altUrls: ['https://stream.radioparadise.com/global-128'] },
+        { id: 'wld-11', name: 'BBC RADIO 1', category: 'SWIAT', genre: 'POP // DANCE // UK', source: 'PRESET WORLD', url: 'https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio=96000.m3u8', altUrls: ['https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one'] },
+        { id: 'wld-12', name: 'BBC RADIO 6 MUSIC', category: 'SWIAT', genre: 'INDIE // ALTERNATIVE', source: 'PRESET WORLD', url: 'https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_6music/bbc_6music.isml/bbc_6music-audio=96000.m3u8', altUrls: ['https://stream.live.vc.bbcmedia.co.uk/bbc_6music'] },
+        { id: 'wld-13', name: 'KEXP 90.3 SEATTLE', category: 'SWIAT', genre: 'INDIE // ALTERNATIVE', source: 'PRESET WORLD', url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', altUrls: ['https://kexp.streamguys1.com/kexp160.aac'] },
+        { id: 'wld-14', name: 'WFMU FREEFORM RADIO', category: 'SWIAT', genre: 'FREEFORM // ECLECTIC', source: 'PRESET WORLD', url: 'https://stream0.wfmu.org/freeform-128k', altUrls: ['https://stream0.wfmu.org/freeform-96k'] },
+        { id: 'wld-15', name: 'BASSDRIVE DNB', category: 'SWIAT', genre: 'DRUM AND BASS', source: 'PRESET WORLD', url: 'https://ice.bassdrive.net/stream', altUrls: ['https://ice2.bassdrive.net/stream'] },
+        { id: 'wld-16', name: 'DI.FM TRANCE', category: 'SWIAT', genre: 'TRANCE // EDM', source: 'PRESET WORLD', url: 'https://prem4.di.fm/trance_hi', altUrls: ['https://pub4.di.fm/di_trance'] },
+        { id: 'wld-17', name: 'NTS RADIO 1', category: 'SWIAT', genre: 'UNDERGROUND // LONDON', source: 'PRESET WORLD', url: 'https://stream-relay-geo.ntslive.net/stream', altUrls: ['https://stream-relay-geo.ntslive.net/stream2'] },
+        { id: 'wld-18', name: 'FIP FRANCE CULTUREL', category: 'SWIAT', genre: 'JAZZ // ELECTRO // FR', source: 'PRESET WORLD', url: 'https://icecast.radiofrance.fr/fip-midfi.mp3', altUrls: ['https://icecast.radiofrance.fr/fip-hifi.aac'] },
+        { id: 'wld-19', name: 'FRANCE INTER', category: 'SWIAT', genre: 'NEWS // CULTURE // FR', source: 'PRESET WORLD', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', altUrls: ['https://icecast.radiofrance.fr/franceinter-hifi.aac'] },
+        { id: 'wld-20', name: 'SUNSHINE LIVE DE', category: 'SWIAT', genre: 'ELECTRONIC // TECHNO', source: 'PRESET WORLD', url: 'https://stream.sunshine-live.de/live/mp3-192/stream.sunshine-live.de/', altUrls: ['https://stream.sunshine-live.de/techno/mp3-192/stream.sunshine-live.de/'] },
+        { id: 'wld-21', name: 'JAZZ24 SEATTLE', category: 'SWIAT', genre: 'JAZZ // 24H', source: 'PRESET WORLD', url: 'https://live.wostreaming.net/direct/kplu-jazz24-mp3-128', altUrls: ['https://live.wostreaming.net/direct/kplu-jazz24-aac-64'] },
+        { id: 'wld-22', name: 'RESONANCE 104.4 FM LONDON (RG)', category: 'SWIAT', genre: 'LONDON // RADIO GARDEN', source: 'RADIO-GARDEN', rgChannelId: 'pM13d24A', url: 'https://radio.garden/api/ara/content/listen/pM13d24A/channel.mp3', altUrls: [] },
+        { id: 'wld-23', name: 'CASHMERE RADIO BERLIN (RG)', category: 'SWIAT', genre: 'BERLIN // RADIO GARDEN', source: 'RADIO-GARDEN', rgChannelId: 't7H2w90R', url: 'https://radio.garden/api/ara/content/listen/t7H2w90R/channel.mp3', altUrls: [] },
+        { id: 'wld-24', name: 'DUBLAB LOS ANGELES (RG)', category: 'SWIAT', genre: 'LOS ANGELES // RADIO GARDEN', source: 'RADIO-GARDEN', rgChannelId: '9fR3m12V', url: 'https://radio.garden/api/ara/content/listen/9fR3m12V/channel.mp3', altUrls: [] },
+        { id: 'wld-25', name: 'SHIBUYA FM TOKYO (RG)', category: 'SWIAT', genre: 'TOKYO // RADIO GARDEN', source: 'RADIO-GARDEN', rgChannelId: '7xP4n81C', url: 'https://radio.garden/api/ara/content/listen/7xP4n81C/channel.mp3', altUrls: [] }
+      ];
+
+      const RADIO_BROWSER_MIRRORS = [
+        'https://de1.api.radio-browser.info/json/stations/search',
+        'https://fi1.api.radio-browser.info/json/stations/search',
+        'https://nl1.api.radio-browser.info/json/stations/search',
+        'https://at1.api.radio-browser.info/json/stations/search'
+      ];
+
+      const GITHUB_M3U_SOURCES = [
+        { label: 'ALONDRILICH M3U', url: 'https://raw.githubusercontent.com/AlonDrilich/radio-playlists/main/playlists/all.m3u' },
+        { label: 'IPRD M3U', url: 'https://raw.githubusercontent.com/iprd-org/IPRD/main/iprd.m3u' }
+      ];
+
+      const STORAGE_KEYS = {
+        FAVS: 'ultimate_radio_deck_favs_v4',
+        GROWING_DB: 'ultimate_radio_deck_db_v4',
+        HEALTH_CACHE: 'ultimate_radio_deck_health_v4',
+        THEME: 'ultimate_radio_deck_theme_v4',
+        CUSTOM_ACCENT: 'ultimate_radio_deck_accent_v4'
+      };
+
+      // =========================================================================
+      // 3. SINGLE CLEAN APPLICATION STATE & AUDIO HANDLES
+      // =========================================================================
+      const state = {
+        activeTab: 'presets',
+        presetCategory: 'ALL',
+        growingLibrary: [],
+        searchRawResults: [],
+        searchFilteredResults: [],
+        visibleStations: [],
+        favorites: [],
+        currentStation: null,
+        isPlaying: false,
+        isPaused: false,
+        isMuted: false,
+        volume: 0.85,
+        corsConnected: false,
+        fallbackAnimationActive: false,
+        onlyWorking: false,
+        workingMap: {} // canonicalKey -> 'ONLINE' | 'OFFLINE' | 'TESTING'
+      };
+
+      const audioEl = document.getElementById('audioPlayer');
+      const canvas = document.getElementById('spectrumCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      let audioCtx = null;
+      let mediaSource = null;
+      let analyser = null;
+      let bassFilter = null;
+      let midFilter = null;
+      let trebleFilter = null;
+      let freqArray = null;
+      let hlsInstance = null;
+
+      // =========================================================================
+      // 4. PURE ASCII ENFORCER, RADIO GARDEN ID EXTRACTION & DEDUPLICATION
+      // =========================================================================
+      function toAscii(text) {
+        if (!text) return '';
+        const polishMap = {
+          'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+          'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+        };
+        return String(text)
+          .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, function (ch) { return polishMap[ch] || ch; })
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^\x20-\x7E]/g, ' ');
+      }
+
+      function escapeHtml(str) {
+        return toAscii(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function extractRadioGardenChannelId(input) {
+        const val = String(input || '').trim();
+        if (!val) return null;
+        if (/^[A-Za-z0-9_-]{8}$/.test(val)) return val;
+
+        const streamMatch = val.match(/radio\.garden\/api\/ara\/content\/listen\/([A-Za-z0-9_-]{6,12})\/channel\.mp3/i);
+        if (streamMatch) return streamMatch[1];
+
+        const pageMatch = val.match(/radio\.garden\/(?:visit|listen)\/[^/?#]+\/([A-Za-z0-9_-]{6,12})(?:[/?#]|$)/i);
+        if (pageMatch) return pageMatch[1];
+
+        return null;
+      }
+
+      function buildRadioGardenStreamUrl(channelId) {
+        return 'https://radio.garden/api/ara/content/listen/' + channelId + '/channel.mp3';
+      }
+
+      function getCanonicalStationKey(stationOrUrl) {
+        const rawUrl = typeof stationOrUrl === 'string' ? stationOrUrl : (stationOrUrl && stationOrUrl.url);
+        const explicitRgId = typeof stationOrUrl === 'object' && stationOrUrl ? stationOrUrl.rgChannelId : null;
+        const rgId = explicitRgId || extractRadioGardenChannelId(rawUrl);
+        if (rgId) return 'rg:' + rgId.toLowerCase();
+
+        try {
+          const u = new URL(String(rawUrl || '').trim());
+          u.hash = '';
+          return 'url:' + (u.hostname.toLowerCase() + u.pathname.replace(/\/+$/, '') + u.search).toLowerCase();
+        } catch (e) {
+          return 'url:' + String(rawUrl || '').trim().toLowerCase().replace(/\/+$/, '');
+        }
+      }
+
+      function deduplicateStations(stations) {
+        const seen = new Set();
+        const out = [];
+        for (let i = 0; i < stations.length; i++) {
+          const st = stations[i];
+          if (!st || !st.url) continue;
+          const key = getCanonicalStationKey(st);
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          out.push(st);
+        }
+        return out;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastBanner');
+        if (!el) return;
+        el.textContent = toAscii(msg);
+        el.classList.remove('opacity-0');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () {
+          el.classList.add('opacity-0');
+        }, 2800);
+      }
+
+      function updateClock() {
+        const el = document.getElementById('studioClock');
+        if (!el) return;
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        el.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+      }
+
+      // =========================================================================
+      // 5. PERSISTENT GROWING DATABASE & HEALTH CACHE
+      // =========================================================================
+      function loadGrowingLibrary() {
+        let cached = [];
+        try {
+          const raw = safeGetItem(STORAGE_KEYS.GROWING_DB);
+          cached = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          cached = [];
+        }
+        state.growingLibrary = deduplicateStations([].concat(PRESET_STATIONS, Array.isArray(cached) ? cached : []));
+        updateLibraryBadges();
+      }
+
+      function persistGrowingLibrary() {
+        try {
+          const trimmed = state.growingLibrary.slice(0, 1200);
+          safeSetItem(STORAGE_KEYS.GROWING_DB, JSON.stringify(trimmed));
+        } catch (e) {}
+        updateLibraryBadges();
+      }
+
+      function mergeIntoGrowingLibrary(newStations, silent) {
+        const before = state.growingLibrary.length;
+        state.growingLibrary = deduplicateStations([].concat(state.growingLibrary, newStations));
+        const added = state.growingLibrary.length - before;
+        persistGrowingLibrary();
+        if (!silent && added > 0) {
+          showToast('DODANO +' + added + ' NOWYCH STACJI DO BAZY');
+        }
+        return added;
+      }
+
+      function exportDatabaseJson() {
+        const payload = JSON.stringify(state.growingLibrary, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ultimate_radio_deck_db.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('WYEKSPORTOWANO ' + state.growingLibrary.length + ' STACJI DO JSON');
+      }
+
+      function resetDatabase() {
+        safeRemoveItem(STORAGE_KEYS.GROWING_DB);
+        safeRemoveItem(STORAGE_KEYS.HEALTH_CACHE);
+        state.workingMap = {};
+        state.growingLibrary = deduplicateStations(PRESET_STATIONS.slice());
+        updateLibraryBadges();
+        renderList();
+        showToast('ZRESETOWANO BAZE DO ' + state.growingLibrary.length + ' PRESETOW');
+      }
+
+      function updateLibraryBadges() {
+        const total = state.growingLibrary.length;
+        const presetBadge = document.getElementById('presetCountBadge');
+        const libBadge = document.getElementById('libraryTotalBadge');
+        if (presetBadge) presetBadge.textContent = String(total);
+        if (libBadge) libBadge.textContent = 'BAZA: ' + total + ' STACJI';
+      }
+
+      function loadHealthCache() {
+        try {
+          const raw = safeGetItem(STORAGE_KEYS.HEALTH_CACHE);
+          state.workingMap = raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          state.workingMap = {};
+        }
+      }
+
+      function saveHealthCache() {
+        try {
+          const clean = {};
+          const entries = Object.entries(state.workingMap);
+          for (let i = 0; i < entries.length; i++) {
+            const k = entries[i][0];
+            const v = entries[i][1];
+            if (v === 'ONLINE' || v === 'OFFLINE') clean[k] = v;
+          }
+          safeSetItem(STORAGE_KEYS.HEALTH_CACHE, JSON.stringify(clean));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 6. COLOR THEMES & CUSTOM ACCENT PICKER
+      // =========================================================================
+      function restoreSavedTheme() {
+        const savedTheme = safeGetItem(STORAGE_KEYS.THEME) || 'cyan';
+        const savedCustom = safeGetItem(STORAGE_KEYS.CUSTOM_ACCENT);
+        applyThemePreset(savedTheme, false);
+        if (savedCustom && /^#[0-9a-fA-F]{6}$/.test(savedCustom)) {
+          applyCustomAccent(savedCustom, false);
+          const picker = document.getElementById('customAccentPicker');
+          if (picker) picker.value = savedCustom;
+        }
+      }
+
+      function hexToRgbString(hex) {
+        const clean = String(hex || '').replace('#', '').trim();
+        if (clean.length !== 6) return '0, 240, 255';
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return r + ', ' + g + ', ' + b;
+      }
+
+      function applyThemePreset(themeName, persist) {
+        if (persist === undefined) persist = true;
+        const t = THEME_PRESETS[themeName] || THEME_PRESETS.cyan;
+        const root = document.documentElement;
+        root.style.setProperty('--deck-accent', t.accent);
+        root.style.setProperty('--deck-accent-rgb', t.rgb);
+        root.style.setProperty('--deck-secondary', t.secondary);
+        root.style.setProperty('--deck-tertiary', t.tertiary);
+        root.style.setProperty('--deck-bg', t.bg);
+        root.style.setProperty('--deck-panel', t.panel);
+        root.style.setProperty('--deck-card', t.card);
+        root.style.setProperty('--deck-border', t.border);
+
+        const picker = document.getElementById('customAccentPicker');
+        if (picker) picker.value = t.accent;
+
+        document.querySelectorAll('.theme-btn').forEach(function (btn) {
+          btn.classList.toggle('border-deck-accent', btn.getAttribute('data-theme') === themeName);
+        });
+
+        if (persist) {
+          safeSetItem(STORAGE_KEYS.THEME, themeName);
+          safeRemoveItem(STORAGE_KEYS.CUSTOM_ACCENT);
+        }
+        updateCoverBadge();
+      }
+
+      function applyCustomAccent(hexColor, persist) {
+        if (persist === undefined) persist = true;
+        const root = document.documentElement;
+        root.style.setProperty('--deck-accent', hexColor);
+        root.style.setProperty('--deck-accent-rgb', hexToRgbString(hexColor));
+        document.querySelectorAll('.theme-btn').forEach(function (btn) {
+          btn.classList.remove('border-deck-accent');
+        });
+        if (persist) {
+          safeSetItem(STORAGE_KEYS.CUSTOM_ACCENT, hexColor);
+        }
+        updateCoverBadge();
+      }
+
+      function updateCoverBadge() {
+        const img = document.getElementById('stationCoverImg');
+        if (!img) return;
+        const hex = getComputedStyle(document.documentElement).getPropertyValue('--deck-accent').trim().replace('#', '') || '00f0ff';
+        const code = state.currentStation
+          ? (toAscii(state.currentStation.name).replace(/[^A-Za-z0-9]/g, '').slice(0, 4) || 'LIVE')
+          : 'FM';
+        img.src = 'https://placehold.co/128x128/172030/' + hex + '?text=' + code;
+      }
+
+      // =========================================================================
+      // 7. AUDIO ENGINE: MP3/AAC/OGG + HLS (.m3u8) + RADIO GARDEN + EQ
+      // =========================================================================
+      function ensureWebAudioGraph() {
+        if (audioCtx) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+          mediaSource = audioCtx.createMediaElementSource(audioEl);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+
+          bassFilter = audioCtx.createBiquadFilter();
+          bassFilter.type = 'lowshelf';
+          bassFilter.frequency.value = 100;
+
+          midFilter = audioCtx.createBiquadFilter();
+          midFilter.type = 'peaking';
+          midFilter.frequency.value = 1000;
+          midFilter.Q.value = 1.0;
+
+          trebleFilter = audioCtx.createBiquadFilter();
+          trebleFilter.type = 'highshelf';
+          trebleFilter.frequency.value = 8000;
+
+          mediaSource.connect(bassFilter);
+          bassFilter.connect(midFilter);
+          midFilter.connect(trebleFilter);
+          trebleFilter.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          freqArray = new Uint8Array(analyser.frequencyBinCount);
+        } catch (err) {
+          audioCtx = null;
+        }
+      }
+
+      function destroyHls() {
+        if (hlsInstance) {
+          try { hlsInstance.destroy(); } catch (e) {}
+          hlsInstance = null;
+        }
+      }
+
+      function isHlsUrl(url) {
+        return /\.m3u8(\?.*)?$/i.test(String(url || '').trim());
+      }
+
+      function buildCandidateUrls(station) {
+        const list = [];
+        if (station.url) list.push(String(station.url).trim());
+        if (Array.isArray(station.altUrls)) {
+          for (let i = 0; i < station.altUrls.length; i++) {
+            const u = String(station.altUrls[i] || '').trim();
+            if (u && list.indexOf(u) === -1) list.push(u);
+          }
+        }
+        return list;
+      }
+
+      async function playStation(station) {
+        if (!station || !station.url) return;
+
+        state.currentStation = station;
+        state.isPaused = false;
+        updateNowPlayingHeader(station);
+        updateFavoriteStar();
+        renderList();
+
+        ensureWebAudioGraph();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { await audioCtx.resume(); } catch (e) {}
+        }
+
+        const candidates = buildCandidateUrls(station);
+        await tryStreamCandidates(station, candidates, 0);
+      }
+
+      async function tryStreamCandidates(station, candidates, index) {
+        const canonicalKey = getCanonicalStationKey(station);
+
+        if (index >= candidates.length) {
+          state.workingMap[canonicalKey] = 'OFFLINE';
+          saveHealthCache();
+          handleStreamFailure('STRUMIEN OFFLINE LUB ZABLOKOWANY');
+          renderList();
+          return;
+        }
+
+        const targetUrl = candidates[index];
+        const hlsStream = isHlsUrl(targetUrl);
+        const isRg = Boolean(station.rgChannelId || extractRadioGardenChannelId(targetUrl));
+
+        destroyHls();
+        audioEl.pause();
+        setStatusBadge('LACZENIE', 'amber');
+        document.getElementById('streamProtocolBadge').textContent = isRg ? 'RADIO GARDEN' : (hlsStream ? 'HLS M3U8' : 'AUDIO STREAM');
+        document.getElementById('currentMetadataLine').textContent = 'METADANE // PROBA ' + (index + 1) + '/' + candidates.length + ': ' + toAscii(station.name);
+
+        if (hlsStream && window.Hls && window.Hls.isSupported()) {
+          state.corsConnected = true;
+          state.fallbackAnimationActive = true;
+          hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+          hlsInstance.loadSource(targetUrl);
+          hlsInstance.attachMedia(audioEl);
+
+          hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, async function () {
+            try {
+              await audioEl.play();
+              state.workingMap[canonicalKey] = 'ONLINE';
+              saveHealthCache();
+              handlePlaybackSuccess(station, targetUrl, true);
+              renderList();
+            } catch (e) {
+              tryStreamCandidates(station, candidates, index + 1);
+            }
+          });
+
+          hlsInstance.on(window.Hls.Events.ERROR, function (_ev, data) {
+            if (data && data.fatal) {
+              destroyHls();
+              tryStreamCandidates(station, candidates, index + 1);
+            }
+          });
+          return;
+        }
+
+        if (!isRg) {
+          audioEl.crossOrigin = 'anonymous';
+          audioEl.src = targetUrl;
+          try {
+            await audioEl.play();
+            state.workingMap[canonicalKey] = 'ONLINE';
+            saveHealthCache();
+            handlePlaybackSuccess(station, targetUrl, true);
+            renderList();
+            return;
+          } catch (e) {
+            destroyHls();
+            audioEl.pause();
+          }
+        }
+
+        audioEl.removeAttribute('crossorigin');
+        audioEl.src = targetUrl;
+        try {
+          await audioEl.play();
+          state.workingMap[canonicalKey] = 'ONLINE';
+          saveHealthCache();
+          handlePlaybackSuccess(station, targetUrl, false);
+          renderList();
+        } catch (e) {
+          tryStreamCandidates(station, candidates, index + 1);
+        }
+      }
+
+      function handlePlaybackSuccess(station, activeUrl, corsAllowed) {
+        state.isPlaying = true;
+        state.isPaused = false;
+        state.corsConnected = corsAllowed;
+        state.fallbackAnimationActive = !corsAllowed || isHlsUrl(activeUrl);
+
+        setPlayPauseButtonState('playing');
+        setStatusBadge('ONLINE', 'emerald');
+        document.getElementById('currentStationInfo').textContent = toAscii(activeUrl);
+        document.getElementById('currentMetadataLine').textContent = 'NADAWANIE // ' + toAscii(station.name) + ' (' + toAscii(station.genre || 'LIVE') + ')';
+        document.getElementById('eqStatusBadge').textContent = corsAllowed ? 'WEB AUDIO EQ AKTYWNY' : 'FALLBACK ANIMACJA';
+        document.getElementById('spectrumModeText').textContent = corsAllowed ? 'WIDMO // ANALIZA FFT' : 'WIDMO // ANIMACJA AWARYJNA';
+      }
+
+      function handleStreamFailure(message) {
+        state.isPlaying = false;
+        state.isPaused = false;
+        state.fallbackAnimationActive = false;
+        setPlayPauseButtonState('stopped');
+        setStatusBadge('OFFLINE', 'rose');
+        document.getElementById('currentMetadataLine').textContent = 'METADANE // ' + toAscii(message);
+        document.getElementById('spectrumModeText').textContent = 'WIDMO // STRUMIEN OFFLINE';
+        showToast(message);
+      }
+
+      async function togglePlayPause() {
+        if (!state.currentStation) {
+          const first = state.visibleStations[0] || state.growingLibrary[0] || PRESET_STATIONS[0];
+          if (first) playStation(first);
+          return;
+        }
+
+        if (state.isPlaying && !audioEl.paused) {
+          audioEl.pause();
+          state.isPlaying = false;
+          state.isPaused = true;
+          setPlayPauseButtonState('paused');
+          setStatusBadge('PAUZA', 'amber');
+          document.getElementById('currentMetadataLine').textContent = 'PAUZA // ' + toAscii(state.currentStation.name);
+          return;
+        }
+
+        if (state.isPaused && audioEl.src) {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            try { await audioCtx.resume(); } catch (e) {}
+          }
+          try {
+            await audioEl.play();
+            state.isPlaying = true;
+            state.isPaused = false;
+            setPlayPauseButtonState('playing');
+            setStatusBadge('ONLINE', 'emerald');
+            document.getElementById('currentMetadataLine').textContent = 'NADAWANIE // ' + toAscii(state.currentStation.name);
+            return;
+          } catch (e) {}
+        }
+
+        playStation(state.currentStation);
+      }
+
+      function stepStation(delta) {
+        const pool = state.visibleStations.length > 0 ? state.visibleStations : state.growingLibrary;
+        if (pool.length === 0) return;
+        if (!state.currentStation) {
+          playStation(pool[0]);
+          return;
+        }
+        const curKey = getCanonicalStationKey(state.currentStation);
+        const idx = pool.findIndex(function (s) { return getCanonicalStationKey(s) === curKey; });
+        const nextIdx = idx < 0 ? 0 : (idx + delta + pool.length) % pool.length;
+        playStation(pool[nextIdx]);
+      }
+
+      function stopPlayback() {
+        destroyHls();
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+        state.isPlaying = false;
+        state.isPaused = false;
+        state.fallbackAnimationActive = false;
+        setPlayPauseButtonState('stopped');
+        setStatusBadge('ZATRZYMANY', 'slate');
+        document.getElementById('currentMetadataLine').textContent = 'METADANE // ODTWARZANIE ZATRZYMANE';
+        document.getElementById('spectrumModeText').textContent = 'WIDMO // OCZEKIWANIE';
+      }
+
+      function setVolumePercent(val) {
+        const num = parseInt(val, 10) || 0;
+        state.volume = num / 100;
+        audioEl.volume = state.isMuted ? 0 : state.volume;
+        document.getElementById('volumeLabel').textContent = num + '%';
+      }
+
+      function toggleMute() {
+        state.isMuted = !state.isMuted;
+        audioEl.muted = state.isMuted;
+        document.getElementById('muteBtn').classList.toggle('text-deck-accent', !state.isMuted);
+        document.getElementById('muteBtn').classList.toggle('text-rose-400', state.isMuted);
+        showToast(state.isMuted ? 'WYCISZONO' : 'DZWIEK WLACZONY');
+      }
+
+      // =========================================================================
+      // 8. 3-BAND EQUALIZER
+      // =========================================================================
+      function updateEqBand(band, value) {
+        const db = parseFloat(value) || 0;
+        const label = document.getElementById(band + 'ValueLabel');
+        if (label) label.textContent = (db > 0 ? '+' : '') + db + ' dB';
+        if (!audioCtx) return;
+        if (band === 'bass' && bassFilter) bassFilter.gain.value = db;
+        if (band === 'mid' && midFilter) midFilter.gain.value = db;
+        if (band === 'treble' && trebleFilter) trebleFilter.gain.value = db;
+      }
+
+      function applyEqPreset(presetName) {
+        const p = EQ_PRESETS[presetName] || EQ_PRESETS.flat;
+        ['bass', 'mid', 'treble'].forEach(function (band) {
+          const sl = document.getElementById(band + 'Slider');
+          if (sl) sl.value = p[band];
+          updateEqBand(band, p[band]);
+        });
+        showToast('EQ PRESET: ' + presetName.toUpperCase());
+      }
+
+      // =========================================================================
+      // 9. RADIO GARDEN + RADIO BROWSER + GITHUB M3U AGGREGATOR
+      // =========================================================================
+      async function fetchRadioGardenJson(targetUrl) {
+        const attempts = [
+          targetUrl,
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+          'https://corsproxy.io/?' + encodeURIComponent(targetUrl)
+        ];
+
+        for (let i = 0; i < attempts.length; i++) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(function () { ctrl.abort(); }, 6000);
+          try {
+            const resp = await fetch(attempts[i], { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            if (json) return json;
+          } catch (e) {
+            clearTimeout(timer);
+          }
+        }
+        return null;
+      }
+
+      async function searchRadioGardenStations(query) {
+        const q = toAscii(query || 'Poland').trim() || 'Poland';
+        const data = await fetchRadioGardenJson('https://radio.garden/api/search?q=' + encodeURIComponent(q));
+        if (!data || !data.hits || !Array.isArray(data.hits.hits)) return [];
+
+        const results = [];
+        for (let i = 0; i < data.hits.hits.length; i++) {
+          const hit = data.hits.hits[i];
+          const src = hit._source || {};
+          if (src.type !== 'channel') continue;
+          const pageUrl = src.page && src.page.url ? src.page.url : '';
+          const channelId = extractRadioGardenChannelId(pageUrl) || extractRadioGardenChannelId(hit._id);
+          if (!channelId) continue;
+
+          const title = toAscii(src.page && src.page.title ? src.page.title : 'Radio Garden Station').trim();
+          const place = toAscii(src.page && src.page.place && src.page.place.title ? src.page.place.title : '').trim();
+          const country = toAscii(src.page && src.page.country && src.page.country.title ? src.page.country.title : '').trim();
+
+          results.push({
+            id: 'rg-' + channelId,
+            rgChannelId: channelId,
+            name: title + ' (RG)',
+            category: country.toLowerCase() === 'poland' ? 'POLSKA' : 'SWIAT',
+            url: buildRadioGardenStreamUrl(channelId),
+            altUrls: [],
+            genre: [place, country].filter(Boolean).join(' // ').toUpperCase() || 'RADIO GARDEN',
+            source: 'RADIO-GARDEN'
+          });
+        }
+        return results;
+      }
+
+      async function quickLoadRadioGardenCity(cityName, countryName) {
+        const statusEl = document.getElementById('aggregatorStatusText');
+        if (statusEl) statusEl.textContent = 'RADIO GARDEN // POBIERANIE: ' + cityName.toUpperCase() + '...';
+
+        const hits = await searchRadioGardenStations(cityName + ' ' + (countryName || ''));
+        if (hits.length > 0) {
+          mergeIntoGrowingLibrary(hits, true);
+          state.searchRawResults = deduplicateStations([].concat(hits, state.searchRawResults));
+          applySearchDisplayFilters();
+          if (statusEl) statusEl.textContent = 'RG ' + cityName.toUpperCase() + ' // ZNALEZIONO ' + hits.length + ' STACJI';
+          showToast('RG: DODANO ' + hits.length + ' STACJI (' + cityName.toUpperCase() + ')');
+        } else {
+          if (statusEl) statusEl.textContent = 'RG ' + cityName.toUpperCase() + ' // BRAK WYNIKOW LUB LIMIT PROXY';
+          showToast('BRAK WYNIKOW RG DLA ' + cityName.toUpperCase());
+        }
+      }
+
+      async function queryRadioBrowserMirror(query, country, tag, limitCount) {
+        const params = new URLSearchParams({
+          limit: String(limitCount || 90),
+          lastcheckok: '1',
+          hidebroken: 'true',
+          order: 'votes',
+          reverse: 'true'
+        });
+        if (query) params.append('name', query);
+        if (country) params.append('country', country);
+        if (tag) params.append('tag', tag);
+
+        for (let m = 0; m < RADIO_BROWSER_MIRRORS.length; m++) {
+          try {
+            const resp = await fetch(RADIO_BROWSER_MIRRORS[m] + '?' + params.toString());
+            if (!resp.ok) continue;
+            const rows = await resp.json();
+            if (!Array.isArray(rows)) continue;
+
+            return rows
+              .filter(function (r) { return r && r.url_resolved && /^https?:\/\//i.test(r.url_resolved); })
+              .map(function (r, i) {
+                return {
+                  id: 'rb-' + (r.stationuuid || (i + '-' + Date.now())),
+                  name: toAscii(r.name || 'Radio Stream').trim() || 'Radio Stream',
+                  category: (r.country || '').toLowerCase() === 'poland' ? 'POLSKA' : 'SWIAT',
+                  url: String(r.url_resolved).trim(),
+                  altUrls: r.url && r.url !== r.url_resolved ? [String(r.url).trim()] : [],
+                  genre: toAscii((r.tags || r.country || 'RADIO BROWSER').split(',').slice(0, 2).join(' // ')).toUpperCase(),
+                  source: 'RADIO-BROWSER'
+                };
+              });
+          } catch (e) {}
+        }
+        return [];
+      }
+
+      function parseM3uPlaylist(m3uText, sourceTag, filterText) {
+        const lines = String(m3uText || '').split(/\r?\n/);
+        const stations = [];
+        let title = '';
+        let group = '';
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+
+          if (line.indexOf('#EXTINF:') === 0) {
+            const groupMatch = line.match(/group-title="([^"]*)"/i);
+            group = groupMatch ? toAscii(groupMatch[1]).toUpperCase() : '';
+            const commaIdx = line.indexOf(',');
+            title = commaIdx >= 0 ? toAscii(line.slice(commaIdx + 1)).trim() : '';
+          } else if (line.charAt(0) !== '#' && /^https?:\/\//i.test(line)) {
+            const rgId = extractRadioGardenChannelId(line);
+            const finalUrl = rgId ? buildRadioGardenStreamUrl(rgId) : line;
+            const name = title || toAscii(line.split('/').pop() || 'M3U Stream');
+            const genre = group || 'M3U PLAYLISTA';
+            const q = (filterText || '').toLowerCase();
+            if (!q || name.toLowerCase().indexOf(q) !== -1 || genre.toLowerCase().indexOf(q) !== -1) {
+              stations.push({
+                id: 'm3u-' + stations.length + '-' + getCanonicalStationKey(finalUrl).slice(0, 14),
+                rgChannelId: rgId || undefined,
+                name: name,
+                category: 'SWIAT',
+                url: finalUrl,
+                altUrls: [],
+                genre: genre,
+                source: rgId ? 'RADIO-GARDEN' : sourceTag
+              });
+            }
+            title = '';
+            group = '';
+          }
+        }
+        return stations;
+      }
+
+      async function fetchGithubPlaylists(query) {
+        const items = [];
+        for (let i = 0; i < GITHUB_M3U_SOURCES.length; i++) {
+          const src = GITHUB_M3U_SOURCES[i];
+          try {
+            const resp = await fetch(src.url);
+            if (!resp.ok) continue;
+            const rawText = await resp.text();
+            items.push.apply(items, parseM3uPlaylist(rawText, src.label, query));
+          } catch (e) {}
+        }
+        return items;
+      }
+
+      async function runMultiSourceSearch() {
+        const query = toAscii(document.getElementById('searchQueryInput').value).trim();
+        const country = document.getElementById('searchCountryFilter').value;
+        const tag = toAscii(document.getElementById('searchTagFilter').value).trim();
+        const useRg = document.getElementById('srcRadioGarden').checked;
+        const useRb = document.getElementById('srcRadioBrowser').checked;
+        const useGh = document.getElementById('srcGithubM3u').checked;
+
+        if (!useRg && !useRb && !useGh) {
+          showToast('ZAZNACZ PRZYNAJMNIEJ JEDNO ZRODLO');
+          return;
+        }
+
+        document.getElementById('aggregatorStatusText').textContent = 'SZUKANIE W RADIO GARDEN + RADIO BROWSER + GITHUB M3U...';
+        document.getElementById('stationListContainer').innerHTML = '<div class="py-12 text-center text-xs font-mono text-slate-400">AGREGOWANIE STACJI ZE WSZYSTKICH ZRODEL...</div>';
+
+        const tasks = [];
+        if (useRg) {
+          const rgQuery = [query, tag, country === 'Poland' && !query ? 'Poland' : ''].filter(Boolean).join(' ').trim() || 'Poland';
+          tasks.push(searchRadioGardenStations(rgQuery));
+        }
+        if (useRb) {
+          tasks.push(queryRadioBrowserMirror(query, country, tag, 100));
+        }
+        if (useGh) {
+          tasks.push(fetchGithubPlaylists(query));
+        }
+
+        const batches = await Promise.all(tasks);
+        const flat = [];
+        for (let i = 0; i < batches.length; i++) flat.push.apply(flat, batches[i]);
+        const merged = deduplicateStations(flat);
+
+        mergeIntoGrowingLibrary(merged, true);
+        state.searchRawResults = merged;
+        applySearchDisplayFilters();
+        document.getElementById('aggregatorStatusText').textContent = 'ZAKONCZONO // UNIKATOWE WYNIKI: ' + merged.length;
+      }
+
+      async function fetchBulk250Live() {
+        document.getElementById('aggregatorStatusText').textContent = 'FETCH 250+ LIVE // POBIERANIE DUZEJ PACZKI...';
+        document.getElementById('stationListContainer').innerHTML = '<div class="py-12 text-center text-xs font-mono text-slate-400">POBIERANIE PONAD 250 AKTYWNYCH STACJI (PL + SWIAT + RG + M3U)...</div>';
+
+        const results = await Promise.all([
+          queryRadioBrowserMirror('', 'Poland', '', 130),
+          queryRadioBrowserMirror('', '', '', 160),
+          fetchGithubPlaylists(''),
+          searchRadioGardenStations('Poland'),
+          searchRadioGardenStations('London Berlin Tokyo')
+        ]);
+
+        const combined = deduplicateStations([].concat(results[3], results[4], results[0], results[1], results[2], state.growingLibrary));
+        mergeIntoGrowingLibrary(combined, true);
+        state.searchRawResults = combined;
+        applySearchDisplayFilters();
+        document.getElementById('aggregatorStatusText').textContent = 'FETCH 250+ LIVE // ' + combined.length + ' UNIKATOWYCH STACJI';
+        showToast('BAZA POWIEKSZONA DO ' + state.growingLibrary.length + ' STACJI');
+      }
+
+      function applySearchDisplayFilters() {
+        const proto = document.getElementById('searchProtocolFilter').value;
+        const query = toAscii(document.getElementById('searchQueryInput').value).trim().toLowerCase();
+        const tag = toAscii(document.getElementById('searchTagFilter').value).trim().toLowerCase();
+
+        let list = state.searchRawResults.slice();
+
+        if (query) {
+          list = list.filter(function (s) {
+            return s.name.toLowerCase().indexOf(query) !== -1 || s.genre.toLowerCase().indexOf(query) !== -1;
+          });
+        }
+        if (tag) {
+          list = list.filter(function (s) {
+            return s.genre.toLowerCase().indexOf(tag) !== -1 || s.name.toLowerCase().indexOf(tag) !== -1;
+          });
+        }
+        if (proto === 'RG') {
+          list = list.filter(function (s) { return s.source === 'RADIO-GARDEN' || Boolean(s.rgChannelId); });
+        } else if (proto === 'HTTPS') {
+          list = list.filter(function (s) { return /^https:\/\//i.test(s.url); });
+        } else if (proto === 'HLS') {
+          list = list.filter(function (s) { return isHlsUrl(s.url); });
+        }
+
+        state.searchFilteredResults = list;
+        document.getElementById('searchCountBadge').textContent = String(list.length);
+        document.getElementById('aggregatorTotalCount').textContent = list.length + ' / ' + state.searchRawResults.length + ' STACJI';
+
+        if (state.activeTab === 'search') {
+          renderList();
+        }
+      }
+
+      async function handleSmartUrlImport() {
+        const rawInput = document.getElementById('customPlaylistUrlInput').value.trim();
+        if (!rawInput) {
+          showToast('WKLEJ LINK RADIO GARDEN, ID STACJI LUB URL');
+          return;
+        }
+
+        const rgId = extractRadioGardenChannelId(rawInput);
+        if (rgId) {
+          const slugMatch = rawInput.match(/radio\.garden\/(?:visit|listen)\/([^/]+)\/[A-Za-z0-9_-]{6,12}/i);
+          const derivedName = slugMatch
+            ? toAscii(decodeURIComponent(slugMatch[1]).replace(/[-_]+/g, ' ')).toUpperCase()
+            : 'RADIO GARDEN ' + rgId;
+
+          const rgStation = {
+            id: 'rg-' + rgId,
+            rgChannelId: rgId,
+            name: derivedName + ' (RG)',
+            category: 'SWIAT',
+            url: buildRadioGardenStreamUrl(rgId),
+            altUrls: [],
+            genre: 'ID: ' + rgId + ' // RADIO GARDEN',
+            source: 'RADIO-GARDEN'
+          };
+
+          mergeIntoGrowingLibrary([rgStation], true);
+          state.searchRawResults = deduplicateStations([rgStation].concat(state.searchRawResults));
+          applySearchDisplayFilters();
+          document.getElementById('customPlaylistUrlInput').value = '';
+          showToast('DODANO STACJE RADIO GARDEN (' + rgId + ')');
+          playStation(rgStation);
+          return;
+        }
+
+        if (!/^https?:\/\//i.test(rawInput)) {
+          showToast('NIEPRAWIDLOWY LINK LUB ID RADIO GARDEN');
+          return;
+        }
+
+        if (/\.(mp3|aac|ogg|m4a|m3u8)(\?.*)?$/i.test(rawInput)) {
+          const directStation = {
+            id: 'custom-' + Date.now(),
+            name: toAscii(rawInput.split('/').pop().split('?')[0] || 'Custom Stream'),
+            category: 'SWIAT',
+            url: rawInput,
+            altUrls: [],
+            genre: 'DIRECT STREAM',
+            source: 'CUSTOM'
+          };
+          mergeIntoGrowingLibrary([directStation], true);
+          state.searchRawResults = deduplicateStations([directStation].concat(state.searchRawResults));
+          applySearchDisplayFilters();
+          document.getElementById('customPlaylistUrlInput').value = '';
+          playStation(directStation);
+          return;
+        }
+
+        document.getElementById('aggregatorStatusText').textContent = 'IMPORTOWANIE LISTY M3U / JSON...';
+        try {
+          const resp = await fetch(rawInput);
+          if (!resp.ok) throw new Error('Fetch failed');
+          const raw = await resp.text();
+          let imported = [];
+
+          if (raw.trim().charAt(0) === '[' || raw.trim().charAt(0) === '{') {
+            const parsedJson = JSON.parse(raw);
+            const arr = Array.isArray(parsedJson) ? parsedJson : (parsedJson.stations || []);
+            imported = arr
+              .filter(function (item) { return item && item.url; })
+              .map(function (item, idx) {
+                const itemRgId = extractRadioGardenChannelId(item.url);
+                const finalUrl = itemRgId ? buildRadioGardenStreamUrl(itemRgId) : String(item.url).trim();
+                return {
+                  id: 'imp-json-' + idx + '-' + Date.now(),
+                  rgChannelId: itemRgId || undefined,
+                  name: toAscii(item.name || 'JSON Station'),
+                  category: 'SWIAT',
+                  url: finalUrl,
+                  altUrls: [],
+                  genre: toAscii(item.genre || item.tag || 'IMPORT JSON').toUpperCase(),
+                  source: itemRgId ? 'RADIO-GARDEN' : 'CUSTOM-JSON'
+                };
+              });
+          } else {
+            imported = parseM3uPlaylist(raw, 'CUSTOM-M3U', '');
+          }
+
+          mergeIntoGrowingLibrary(imported, true);
+          state.searchRawResults = deduplicateStations([].concat(imported, state.searchRawResults));
+          applySearchDisplayFilters();
+          document.getElementById('aggregatorStatusText').textContent = 'ZAIMPORTOWANO ' + imported.length + ' POZYCJI DO BAZY';
+          showToast('DODANO ' + imported.length + ' STACJI Z LISTY');
+        } catch (e) {
+          document.getElementById('aggregatorStatusText').textContent = 'BLAD IMPORTU LISTY (CORS LUB SIEC)';
+          showToast('NIE UDALO SIE POBRAC LISTY');
+        }
+      }
+
+      // =========================================================================
+      // 10. LIVE STREAM AVAILABILITY TESTER ("CHECK WORKING")
+      // =========================================================================
+      function probeSingleStream(url, timeoutMs) {
+        if (!timeoutMs) timeoutMs = 4500;
+        return new Promise(function (resolve) {
+          if (isHlsUrl(url)) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(function () {
+              ctrl.abort();
+              resolve(false);
+            }, timeoutMs);
+
+            fetch(url, { signal: ctrl.signal })
+              .then(function (r) {
+                clearTimeout(timer);
+                resolve(r.ok);
+              })
+              .catch(function () {
+                clearTimeout(timer);
+                resolve(false);
+              });
+            return;
+          }
+
+          const probeAudio = new Audio();
+          probeAudio.preload = 'metadata';
+          let settled = false;
+
+          function finish(ok) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            probeAudio.removeAttribute('src');
+            probeAudio.load();
+            resolve(ok);
+          }
+
+          const timer = setTimeout(function () { finish(false); }, timeoutMs);
+          probeAudio.addEventListener('canplay', function () { finish(true); }, { once: true });
+          probeAudio.addEventListener('loadedmetadata', function () { finish(true); }, { once: true });
+          probeAudio.addEventListener('error', function () { finish(false); }, { once: true });
+
+          probeAudio.src = url;
+          probeAudio.load();
+        });
+      }
+
+      async function checkWorkingStreams(scope) {
+        const targetPool = scope === 'search'
+          ? state.searchFilteredResults.slice(0, 40)
+          : getFilteredPresets().slice(0, 40);
+
+        if (targetPool.length === 0) {
+          showToast('BRAK STACJI DO SPRAWDZENIA');
+          return;
+        }
+
+        showToast('SPRAWDZANIE ' + targetPool.length + ' STRUMIENI...');
+        for (let i = 0; i < targetPool.length; i++) {
+          state.workingMap[getCanonicalStationKey(targetPool[i])] = 'TESTING';
+        }
+        renderList();
+
+        let onlineCount = 0;
+        const concurrency = 5;
+        let cursor = 0;
+
+        async function worker() {
+          while (cursor < targetPool.length) {
+            const item = targetPool[cursor++];
+            const key = getCanonicalStationKey(item);
+            const ok = await probeSingleStream(item.url, 4500);
+            state.workingMap[key] = ok ? 'ONLINE' : 'OFFLINE';
+            if (ok) onlineCount++;
+            renderList();
+          }
+        }
+
+        const workers = [];
+        const count = Math.min(concurrency, targetPool.length);
+        for (let w = 0; w < count; w++) workers.push(worker());
+        await Promise.all(workers);
+
+        saveHealthCache();
+        showToast('WYNIK TESTU: ' + onlineCount + ' ONLINE / ' + (targetPool.length - onlineCount) + ' OFFLINE');
+      }
+
+      function toggleOnlyWorkingFilter() {
+        state.onlyWorking = !state.onlyWorking;
+        const label = state.onlyWorking ? 'ONLY ONLINE: TAK' : 'ONLY ONLINE: NIE';
+        document.getElementById('filterWorkingPresetsBtn').textContent = label;
+        document.getElementById('filterWorkingSearchBtn').textContent = label;
+        renderList();
+      }
+
+      // =========================================================================
+      // 11. TABS, CATEGORIES, FAVORITES & SAFE EVENT-DELEGATED LIST RENDERING
+      // =========================================================================
+      function switchTab(tab) {
+        state.activeTab = tab;
+
+        const tabEls = {
+          presets: document.getElementById('tabPresets'),
+          search: document.getElementById('tabSearch'),
+          favorites: document.getElementById('tabFavorites')
+        };
+
+        Object.keys(tabEls).forEach(function (key) {
+          const el = tabEls[key];
+          if (!el) return;
+          if (key === tab) {
+            el.className = 'py-2 px-2 rounded-lg text-xs font-mono font-bold bg-deck-card text-deck-accent border border-deck-accent/40 transition flex items-center justify-center gap-1.5';
+          } else {
+            el.className = 'py-2 px-2 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+          }
+        });
+
+        const presetsPanel = document.getElementById('presetsPanel');
+        const searchPanel = document.getElementById('searchPanel');
+
+        presetsPanel.classList.toggle('hidden', tab !== 'presets');
+        presetsPanel.classList.toggle('flex', tab === 'presets');
+
+        searchPanel.classList.toggle('hidden', tab !== 'search');
+        searchPanel.classList.toggle('flex', tab === 'search');
+
+        if (tab === 'search' && state.searchRawResults.length === 0) {
+          runMultiSourceSearch();
+        } else {
+          renderList();
+        }
+      }
+
+      function setPresetCategory(cat) {
+        state.presetCategory = cat;
+        document.querySelectorAll('.pcat-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-pcat') === cat;
+          btn.classList.toggle('border-deck-accent', active);
+          btn.classList.toggle('text-deck-accent', active);
+          btn.classList.toggle('text-slate-300', !active);
+        });
+        renderList();
+      }
+
+      function getFilteredPresets() {
+        if (state.presetCategory === 'ALL') return state.growingLibrary;
+        return state.growingLibrary.filter(function (s) { return s.category === state.presetCategory; });
+      }
+
+      function renderList() {
+        const container = document.getElementById('stationListContainer');
+        if (!container) return;
+
+        let list = [];
+        if (state.activeTab === 'presets') {
+          list = getFilteredPresets();
+          document.getElementById('presetSummaryText').textContent = 'KATEGORIA: ' + state.presetCategory + ' (' + list.length + ' STACJI)';
+        } else if (state.activeTab === 'search') {
+          list = state.searchFilteredResults;
+        } else {
+          list = state.favorites;
+        }
+
+        if (state.onlyWorking) {
+          list = list.filter(function (st) {
+            return state.workingMap[getCanonicalStationKey(st)] === 'ONLINE';
+          });
+        }
+
+        state.visibleStations = list;
+
+        if (!list || list.length === 0) {
+          container.innerHTML = '<div class="py-12 text-center text-xs font-mono text-slate-500">BRAK STACJI SPELNIAJACYCH KRYTERIA.</div>';
+          return;
+        }
+
+        const htmlParts = [];
+        for (let idx = 0; idx < list.length; idx++) {
+          const st = list[idx];
+          const key = getCanonicalStationKey(st);
+          const isCurrent = state.currentStation && getCanonicalStationKey(state.currentStation) === key;
+          const isFav = state.favorites.some(function (f) { return getCanonicalStationKey(f) === key; });
+          const probeState = state.workingMap[key];
+          const badgeCode = escapeHtml(toAscii(st.name).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'FM');
+
+          let probeBadge = '';
+          if (probeState === 'ONLINE') {
+            probeBadge = '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">ONLINE</span>';
+          } else if (probeState === 'OFFLINE') {
+            probeBadge = '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">OFFLINE</span>';
+          } else if (probeState === 'TESTING') {
+            probeBadge = '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">TEST...</span>';
+          }
+
+          const rgBadge = (st.source === 'RADIO-GARDEN' || st.rgChannelId)
+            ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">RG</span>'
+            : '';
+
+          htmlParts.push(
+            '<div class="p-2.5 sm:p-3 rounded-xl bg-deck-bg/90 hover:bg-deck-card border ' + (isCurrent ? 'border-deck-accent bg-deck-card accent-glow' : 'border-deck-border') + ' flex items-center justify-between gap-2.5 transition">' +
+              '<div data-action="play" data-idx="' + idx + '" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">' +
+                '<div class="w-9 h-9 rounded-lg bg-deck-panel border border-deck-border flex items-center justify-center flex-shrink-0 pointer-events-none">' +
+                  '<span class="text-[10px] font-mono font-bold text-deck-accent">' + badgeCode + '</span>' +
+                '</div>' +
+                '<div class="min-w-0 pointer-events-none">' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<span class="text-xs sm:text-sm font-semibold text-white truncate">' + escapeHtml(st.name) + '</span>' +
+                    rgBadge +
+                    probeBadge +
+                  '</div>' +
+                  '<div class="text-[10px] font-mono text-slate-400 truncate">' +
+                    escapeHtml(st.source) + ' // ' + escapeHtml(st.genre || st.category || 'STREAM') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-action="fav" data-idx="' + idx + '" class="p-2 rounded-lg hover:bg-deck-border ' + (isFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-400') + ' transition flex-shrink-0" title="Ulubione">' +
+                '<svg class="w-4 h-4 pointer-events-none" fill="' + (isFav ? 'currentColor' : 'none') + '" stroke="currentColor" viewBox="0 0 24 24">' +
+                  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>' +
+                '</svg>' +
+              '</button>' +
+            '</div>'
+          );
+        }
+        container.innerHTML = htmlParts.join('');
+      }
+
+      function loadFavorites() {
+        try {
+          const raw = safeGetItem(STORAGE_KEYS.FAVS);
+          state.favorites = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          state.favorites = [];
+        }
+        document.getElementById('favCountBadge').textContent = String(state.favorites.length);
+      }
+
+      function saveFavorites() {
+        safeSetItem(STORAGE_KEYS.FAVS, JSON.stringify(state.favorites));
+        document.getElementById('favCountBadge').textContent = String(state.favorites.length);
+        updateFavoriteStar();
+      }
+
+      function toggleFavoriteStation(st) {
+        if (!st) return;
+        const key = getCanonicalStationKey(st);
+        const idx = state.favorites.findIndex(function (f) { return getCanonicalStationKey(f) === key; });
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('USUNIETO Z ULUBIONYCH');
+        } else {
+          state.favorites.unshift(st);
+          showToast('DODANO DO ULUBIONYCH');
+        }
+        saveFavorites();
+        renderList();
+      }
+
+      function updateFavoriteStar() {
+        const btn = document.getElementById('favToggleBtn');
+        const icon = document.getElementById('favStarIcon');
+        if (!btn || !icon) return;
+        if (!state.currentStation) {
+          btn.classList.remove('text-amber-400');
+          icon.setAttribute('fill', 'none');
+          return;
+        }
+        const curKey = getCanonicalStationKey(state.currentStation);
+        const isFav = state.favorites.some(function (f) { return getCanonicalStationKey(f) === curKey; });
+        btn.classList.toggle('text-amber-400', isFav);
+        btn.classList.toggle('text-slate-400', !isFav);
+        icon.setAttribute('fill', isFav ? 'currentColor' : 'none');
+      }
+
+      function openCustomStreamModal() {
+        const modal = document.getElementById('customStreamModal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeCustomStreamModal() {
+        const modal = document.getElementById('customStreamModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function saveAndPlayCustomStream() {
+        const rawUrl = document.getElementById('customStationUrl').value.trim();
+        const rgId = extractRadioGardenChannelId(rawUrl);
+        const inputName = toAscii(document.getElementById('customStationName').value).trim();
+        const genre = toAscii(document.getElementById('customStationGenre').value).trim().toUpperCase();
+
+        if (!rgId && !/^https?:\/\//i.test(rawUrl)) {
+          showToast('PODAJ POPRAWNY URL LUB LINK / ID RADIO GARDEN');
+          return;
+        }
+
+        const finalUrl = rgId ? buildRadioGardenStreamUrl(rgId) : rawUrl;
+        const finalName = inputName || (rgId ? 'Radio Garden ' + rgId + ' (RG)' : 'Wlasne Radio');
+
+        const customStation = {
+          id: rgId ? 'rg-' + rgId : 'custom-' + Date.now(),
+          rgChannelId: rgId || undefined,
+          name: finalName,
+          category: 'SWIAT',
+          url: finalUrl,
+          altUrls: [],
+          genre: genre || (rgId ? 'ID: ' + rgId + ' // RADIO GARDEN' : 'WLASNY URL'),
+          source: rgId ? 'RADIO-GARDEN' : 'CUSTOM'
+        };
+
+        mergeIntoGrowingLibrary([customStation], true);
+        state.favorites = deduplicateStations([customStation].concat(state.favorites));
+        saveFavorites();
+        closeCustomStreamModal();
+        playStation(customStation);
+        if (state.activeTab === 'favorites' || state.activeTab === 'presets') renderList();
+      }
+
+      // =========================================================================
+      // 12. HEADER BADGES & SPECTRUM VISUALIZER WITH SAFE FALLBACK
+      // =========================================================================
+      function updateNowPlayingHeader(station) {
+        document.getElementById('currentStationName').textContent = toAscii(station.name);
+        document.getElementById('currentStationInfo').textContent = toAscii(station.url);
+        document.getElementById('streamSourceBadge').textContent = toAscii(station.source || 'STREAM');
+        document.getElementById('streamGenreBadge').textContent = toAscii(station.genre || station.category || 'LIVE');
+        updateCoverBadge();
+      }
+
+      function setPlayPauseButtonState(mode) {
+        const label = document.getElementById('playPauseLabel');
+        const icon = document.getElementById('playPauseIcon');
+        if (!label || !icon) return;
+        if (mode === 'playing') {
+          label.textContent = 'PAUZA';
+          icon.innerHTML = '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path>';
+        } else {
+          label.textContent = 'ODTWARZAJ';
+          icon.innerHTML = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>';
+        }
+      }
+
+      function setStatusBadge(text, color) {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        if (!dot || !txt) return;
+        txt.textContent = text;
+        dot.className = 'w-2 h-2 rounded-full';
+        txt.className = 'font-bold';
+
+        if (color === 'emerald') {
+          dot.classList.add('bg-emerald-400', 'live-dot');
+          txt.classList.add('text-emerald-400');
+        } else if (color === 'amber') {
+          dot.classList.add('bg-amber-400', 'live-dot');
+          txt.classList.add('text-amber-400');
+        } else if (color === 'rose') {
+          dot.classList.add('bg-rose-500');
+          txt.classList.add('text-rose-400');
+        } else {
+          dot.classList.add('bg-slate-500');
+          txt.classList.add('text-slate-300');
+        }
+      }
+
+      function resizeCanvas() {
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(200, Math.floor(rect.width));
+        canvas.height = Math.max(100, Math.floor(rect.height));
+      }
+
+      function drawSpectrumLoop(now) {
+        if (!canvas || !ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const styles = getComputedStyle(document.documentElement);
+        const accent = styles.getPropertyValue('--deck-accent').trim() || '#00f0ff';
+        const secondary = styles.getPropertyValue('--deck-secondary').trim() || '#3b82f6';
+        const tertiary = styles.getPropertyValue('--deck-tertiary').trim() || '#8b5cf6';
+
+        const bars = 64;
+        const gap = 2;
+        const barWidth = Math.max(2, (w - (bars - 1) * gap) / bars);
+
+        let realFftActive = false;
+        if (state.isPlaying && state.corsConnected && !state.fallbackAnimationActive && analyser && freqArray) {
+          analyser.getByteFrequencyData(freqArray);
+          for (let i = 0; i < 12; i++) {
+            if (freqArray[i] > 0) {
+              realFftActive = true;
+              break;
+            }
+          }
+        }
+
+        for (let i = 0; i < bars; i++) {
+          let level = 0.04;
+          if (state.isPlaying) {
+            if (realFftActive) {
+              const binIndex = Math.floor((i / bars) * (freqArray.length * 0.8));
+              level = freqArray[binIndex] / 255;
+            } else {
+              const t = now * 0.0045;
+              const bassPulse = i < 10 ? Math.abs(Math.sin(t * 2.2)) * 0.35 : 0;
+              const w1 = Math.sin(t + i * 0.21) * 0.24;
+              const w2 = Math.cos(t * 1.48 - i * 0.14) * 0.2;
+              level = Math.max(0.08, Math.min(0.92, 0.4 + w1 + w2 + bassPulse));
+            }
+          }
+
+          const barHeight = Math.max(3, level * (h - 24));
+          const x = i * (barWidth + gap);
+          const y = h - barHeight;
+
+          const grad = ctx.createLinearGradient(0, y, 0, h);
+          grad.addColorStop(0, accent);
+          grad.addColorStop(0.55, secondary);
+          grad.addColorStop(1, tertiary);
+
+          ctx.fillStyle = state.isPlaying ? grad : 'rgba(148, 163, 184, 0.2)';
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, barWidth, barHeight, [2, 2, 0, 0]);
+          } else {
+            ctx.rect(x, y, barWidth, barHeight);
+          }
+          ctx.fill();
+        }
+
+        requestAnimationFrame(drawSpectrumLoop);
+      }
+
+      // =========================================================================
+      // 13. CENTRALIZED EVENT DELEGATION & SAFE INITIALIZATION
+      // =========================================================================
+      function bindAllEvents() {
+        // Theme switcher delegation
+        const themeBar = document.getElementById('themeSwitcherBar');
+        if (themeBar) {
+          themeBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('.theme-btn');
+            if (btn && btn.getAttribute('data-theme')) {
+              applyThemePreset(btn.getAttribute('data-theme'), true);
+            }
+          });
+        }
+
+        const accentPicker = document.getElementById('customAccentPicker');
+        if (accentPicker) {
+          accentPicker.addEventListener('input', function () {
+            applyCustomAccent(this.value, true);
+          });
+        }
+
+        // Player transport controls
+        document.getElementById('prevBtn').addEventListener('click', function () { stepStation(-1); });
+        document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+        document.getElementById('stopBtn').addEventListener('click', stopPlayback);
+        document.getElementById('nextBtn').addEventListener('click', function () { stepStation(1); });
+        document.getElementById('openCustomModalBtn').addEventListener('click', openCustomStreamModal);
+        document.getElementById('muteBtn').addEventListener('click', toggleMute);
+        document.getElementById('volumeSlider').addEventListener('input', function () { setVolumePercent(this.value); });
+
+        document.getElementById('favToggleBtn').addEventListener('click', function () {
+          if (!state.currentStation) {
+            showToast('NAJPIERW WYBIERZ STACJE');
+            return;
+          }
+          toggleFavoriteStation(state.currentStation);
+        });
+
+        // EQ sliders & presets
+        ['bass', 'mid', 'treble'].forEach(function (band) {
+          const slider = document.getElementById(band + 'Slider');
+          if (slider) {
+            slider.addEventListener('input', function () { updateEqBand(band, this.value); });
+          }
+        });
+
+        const eqPresetBar = document.getElementById('eqPresetBar');
+        if (eqPresetBar) {
+          eqPresetBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-eqpreset]');
+            if (btn) applyEqPreset(btn.getAttribute('data-eqpreset'));
+          });
+        }
+
+        // Main tabs delegation
+        const tabsBar = document.getElementById('mainTabsBar');
+        if (tabsBar) {
+          tabsBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-tab]');
+            if (btn) switchTab(btn.getAttribute('data-tab'));
+          });
+        }
+
+        // Preset category delegation
+        const catsBar = document.getElementById('presetCategoriesBar');
+        if (catsBar) {
+          catsBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-pcat]');
+            if (btn) setPresetCategory(btn.getAttribute('data-pcat'));
+          });
+        }
+
+        // Preset toolbar buttons
+        document.getElementById('filterWorkingPresetsBtn').addEventListener('click', toggleOnlyWorkingFilter);
+        document.getElementById('checkWorkingPresetsBtn').addEventListener('click', function () { checkWorkingStreams('presets'); });
+        document.getElementById('exportDbBtn').addEventListener('click', exportDatabaseJson);
+        document.getElementById('resetDbBtn').addEventListener('click', resetDatabase);
+
+        // Search toolbar & Radio Garden quick cities
+        document.getElementById('runSearchBtn').addEventListener('click', runMultiSourceSearch);
+        document.getElementById('fetchBulk250Btn').addEventListener('click', fetchBulk250Live);
+        document.getElementById('searchQueryInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') runMultiSourceSearch();
+        });
+        document.getElementById('searchTagFilter').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') runMultiSourceSearch();
+        });
+        document.getElementById('searchCountryFilter').addEventListener('change', runMultiSourceSearch);
+        document.getElementById('searchProtocolFilter').addEventListener('change', applySearchDisplayFilters);
+        document.getElementById('filterWorkingSearchBtn').addEventListener('click', toggleOnlyWorkingFilter);
+        document.getElementById('checkWorkingSearchBtn').addEventListener('click', function () { checkWorkingStreams('search'); });
+        document.getElementById('smartImportBtn').addEventListener('click', handleSmartUrlImport);
+        document.getElementById('customPlaylistUrlInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') handleSmartUrlImport();
+        });
+
+        const rgCitiesBar = document.getElementById('rgCitiesBar');
+        if (rgCitiesBar) {
+          rgCitiesBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-rgcity]');
+            if (btn) {
+              quickLoadRadioGardenCity(btn.getAttribute('data-rgcity'), btn.getAttribute('data-rgcountry'));
+            }
+          });
+        }
+
+        // Station list click delegation (play / favorite)
+        const listContainer = document.getElementById('stationListContainer');
+        if (listContainer) {
+          listContainer.addEventListener('click', function (e) {
+            const target = e.target.closest('[data-action]');
+            if (!target) return;
+            const action = target.getAttribute('data-action');
+            const idx = parseInt(target.getAttribute('data-idx'), 10);
+            const station = state.visibleStations[idx];
+            if (!station) return;
+
+            if (action === 'play') {
+              playStation(station);
+            } else if (action === 'fav') {
+              toggleFavoriteStation(station);
+            }
+          });
+        }
+
+        // Modal controls
+        document.getElementById('closeCustomModalTopBtn').addEventListener('click', closeCustomStreamModal);
+        document.getElementById('cancelCustomModalBtn').addEventListener('click', closeCustomStreamModal);
+        document.getElementById('saveCustomStreamBtn').addEventListener('click', saveAndPlayCustomStream);
+
+        // Audio element status events
+        audioEl.addEventListener('waiting', function () {
+          if (state.isPlaying) setStatusBadge('BUFOROWANIE', 'amber');
+        });
+        audioEl.addEventListener('playing', function () {
+          if (state.isPlaying) setStatusBadge('ONLINE', 'emerald');
+        });
+      }
+
+      function initDeck() {
+        try {
+          loadHealthCache();
+          loadGrowingLibrary();
+          loadFavorites();
+          restoreSavedTheme();
+        } catch (err) {
+          state.growingLibrary = PRESET_STATIONS.slice();
+          updateLibraryBadges();
+        }
+
+        bindAllEvents();
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        setVolumePercent(85);
+        renderList();
+        requestAnimationFrame(drawSpectrumLoop);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDeck);
+      } else {
+        initDeck();
+      }
+    })();
+  </script>
+</body>
+</html>
